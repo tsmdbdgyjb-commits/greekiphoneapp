@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ellinika – UI-Vorschau</title>
+<style>
+  :root {
+    --olive:#5f6f22; --olive-soft:rgba(95,111,34,.16); --sea:#1d5c86;
+    --bg:#f3f4ef; --surface:#fff; --line:rgba(60,60,67,.22);
+    --label:#000; --sec:rgba(60,60,67,.6); --green:#34c759; --red:#ff3b30; --orange:#ff9500;
+    --greek: "New York", Georgia, "Liberation Serif", "FreeSerif", "DejaVu Serif", serif;
+    --sys: -apple-system, "SF Pro Text", "Helvetica Neue", "Liberation Sans", "DejaVu Sans", sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--sys); background:#d9dcd0; color:var(--label); padding:40px 32px 60px; }
+  header.page { max-width:1700px; margin:0 auto 34px; }
+  header.page h1 { font-family:var(--greek); font-size:40px; font-weight:400; }
+  header.page p { color:#4a4f3c; margin-top:6px; font-size:16px; max-width:780px; line-height:1.45; }
+  .grid { display:flex; flex-wrap:wrap; gap:44px 36px; justify-content:center; max-width:1700px; margin:0 auto; }
+  figure { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  figcaption { font-size:14px; font-weight:600; color:#3b402e; }
+  figcaption span { display:block; font-weight:400; color:#6a6f5a; font-size:12.5px; text-align:center; margin-top:2px; }
+
+  /* Phone */
+  .phone { width:393px; height:852px; border-radius:58px; background:#111; padding:12px; box-shadow:0 30px 60px -20px rgba(0,0,0,.45); }
+  .screen { position:relative; width:100%; height:100%; border-radius:47px; overflow:hidden; background:var(--bg); display:flex; flex-direction:column; }
+  .screen.grouped { background:#f2f2f7; }
+  .status { height:54px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:6px 30px 0 40px; font-weight:600; font-size:16px; position:relative; }
+  .status::after { content:""; position:absolute; left:50%; top:11px; transform:translateX(-50%); width:124px; height:36px; background:#000; border-radius:20px; }
+  .status .r { display:flex; gap:6px; align-items:center; }
+  .bat { width:25px; height:12px; border:1.5px solid #000; border-radius:4px; position:relative; }
+  .bat::after { content:""; position:absolute; inset:1.5px; right:5px; background:#000; border-radius:1.5px; }
+  .content { flex:1; overflow:hidden; }
+  .navlarge { padding:2px 16px 8px; font-size:34px; font-weight:700; letter-spacing:.2px; }
+  .navinline { height:44px; display:flex; align-items:center; justify-content:center; position:relative; font-weight:600; font-size:17px; flex:none; }
+  .navinline .back { position:absolute; left:8px; color:var(--olive); font-weight:400; display:flex; align-items:center; gap:2px; }
+  .navinline .back::before { content:"‹"; font-size:34px; line-height:20px; margin-top:-4px; font-weight:300; }
+  .navinline .tool { position:absolute; right:14px; color:var(--olive); font-weight:500; font-size:15px; background:rgba(95,111,34,.14); padding:5px 11px; border-radius:15px; }
+
+  .tabbar { flex:none; height:83px; border-top:.5px solid rgba(0,0,0,.18); background:rgba(249,249,249,.94); display:flex; padding-top:7px; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; font-weight:500; color:#8e8e93; }
+  .tab.on { color:var(--olive); }
+  .tab svg { width:28px; height:24px; }
+
+  .pad { padding:0 16px; }
+  .vstack { display:flex; flex-direction:column; }
+  .seg { display:flex; background:rgba(118,118,128,.12); border-radius:9px; padding:2px; margin:0 16px 8px; }
+  .seg div { flex:1; text-align:center; font-size:13px; font-weight:500; padding:6px 0; border-radius:7px; }
+  .seg .on { background:#fff; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); font-weight:600; }
+  .card { background:var(--surface); border:1px solid var(--line); }
+  .stats { display:flex; margin:0 16px; border-radius:14px; padding:10px 0; }
+  .stats > div { flex:1; text-align:center; }
+  .stats > div + div { border-left:1px solid var(--line); }
+  .stats b { display:block; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stats small { font-size:11px; font-weight:600; letter-spacing:.8px; color:var(--sec); text-transform:uppercase; }
+  .chips { display:flex; gap:8px; padding:0 16px; overflow:hidden; white-space:nowrap; }
+  .chip { font-size:15px; font-weight:500; padding:7px 12px; border-radius:99px; border:1px solid var(--line); color:var(--sec); }
+  .chip.on { background:var(--olive-soft); border-color:var(--olive); color:var(--label); }
+  .meta { display:flex; justify-content:space-between; font-size:12px; color:var(--sec); }
+  .meta .l { font-weight:600; text-transform:uppercase; }
+  .progress { height:4px; border-radius:2px; background:rgba(120,120,128,.2); overflow:hidden; }
+  .progress i { display:block; height:100%; background:var(--olive); border-radius:2px; }
+  .panel { border-radius:18px; padding:18px; background:var(--surface); border:1px solid var(--line); }
+  .gr { font-family:var(--greek); }
+  .speak { width:38px; height:38px; flex:none; border-radius:50%; background:rgba(29,92,134,.15); color:var(--sea); display:grid; place-items:center; }
+  .speak svg { width:17px; height:17px; }
+  .speak.s { transform:scale(.8); margin:-4px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:6px; border-radius:14px; height:50px; font-size:17px; font-weight:600; }
+  .btn.prom { background:var(--olive); color:#fff; }
+  .btn.green { background:var(--green); color:#fff; }
+  .btn.redb { background:rgba(255,59,48,.15); color:var(--red); }
+  .btn.small { height:auto; padding:7px 14px; border-radius:99px; font-size:15px; display:inline-flex; }
+  .boxes { display:flex; gap:6px; padding:0 16px; }
+  .boxes div { flex:1; text-align:center; padding:8px 0; border-radius:10px; background:#fff; border:1px solid var(--line); }
+  .boxes b { display:block; font-size:17px; font-weight:600; }
+  .boxes small { font-size:11px; color:var(--sec); }
+  .foot { font-size:13px; color:var(--sec); line-height:1.35; }
+  .opt { display:flex; align-items:center; justify-content:space-between; padding:14px; border-radius:12px; background:#fff; border:1px solid var(--line); font-size:17px; font-weight:500; }
+  .opt.right { background:rgba(52,199,89,.15); border-color:var(--green); }
+  .opt.wrong { background:rgba(255,59,48,.13); border-color:var(--red); }
+  .opt.dim { opacity:.5; }
+  .opt .ic { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:800; }
+  .opt.right .ic { background:var(--green); } .opt.wrong .ic { background:var(--red); }
+
+  /* Lists (inset grouped) */
+  .list { padding:0 16px; }
+  .sechead { font-size:13px; color:var(--sec); text-transform:uppercase; padding:18px 16px 7px; }
+  .secfoot { font-size:13px; color:var(--sec); padding:7px 16px 0; line-height:1.35; }
+  .group { background:#fff; border-radius:10px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:12px; padding:11px 16px; position:relative; }
+  .row + .row::before { content:""; position:absolute; top:0; left:16px; right:0; border-top:.5px solid rgba(60,60,67,.29); }
+  .row .t { flex:1; min-width:0; }
+  .row h4 { font-size:17px; font-weight:600; }
+  .row p { font-size:15px; color:var(--sec); margin-top:3px; line-height:1.3; }
+  .chev { color:#c4c4c7; font-size:22px; font-weight:400; }
+  .badge { font-size:12px; font-weight:600; padding:4px 8px; border-radius:99px; background:var(--olive-soft); font-variant-numeric:tabular-nums; }
+  .badge.full { background:rgba(52,199,89,.18); }
+  .check { width:22px; height:22px; border-radius:50%; background:var(--green); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:800; }
+  .search { margin:0 16px 4px; background:rgba(118,118,128,.12); border-radius:10px; height:36px; display:flex; align-items:center; gap:6px; padding:0 8px; color:var(--sec); font-size:17px; }
+
+  .bubble { padding:12px; border-radius:16px; background:#fff; border:1px solid var(--line); max-width:80%; }
+  .bubble.mine { background:var(--olive-soft); border-color:rgba(95,111,34,.5); align-self:flex-end; }
+  .bubble .who { font-size:11px; font-weight:600; letter-spacing:.6px; color:var(--sec); text-transform:uppercase; margin-bottom:4px; }
+  .bubble .g { display:flex; gap:8px; align-items:flex-start; font-size:20px; }
+  .bubble .d { font-size:13px; color:var(--sec); margin-top:4px; }
+  .corr { display:flex; gap:8px; background:rgba(255,149,0,.13); border-radius:10px; padding:10px; font-size:15px; line-height:1.3; margin-bottom:8px; }
+  .composer { flex:none; display:flex; gap:10px; align-items:flex-end; padding:8px 16px 10px; border-top:.5px solid var(--line); background:var(--bg); }
+  .composer .field { flex:1; padding:10px; border-radius:18px; background:#fff; border:1px solid var(--line); color:#b0b0b5; font-size:17px; }
+  .send { width:34px; height:34px; border-radius:50%; background:var(--olive); display:grid; place-items:center; color:#fff; font-weight:700; }
+
+  .lgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .lcell { border-radius:12px; padding:12px; min-height:120px; background:#fff; border:1px solid var(--line); }
+  .lcell.known { background:var(--olive-soft); border-color:var(--olive); }
+  .lcell .L { font-size:34px; display:flex; justify-content:space-between; align-items:center; }
+  .seal { width:20px; height:20px; border-radius:50%; background:var(--olive); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; }
+  .lcell b { font-size:15px; font-weight:600; display:block; margin-top:3px; }
+  .lcell small { font-size:12px; color:var(--sec); line-height:1.3; display:block; margin-top:3px; }
+
+  .gtable { border-radius:12px; background:#fff; border:1px solid var(--line); overflow:hidden; }
+  .gtr { display:flex; align-items:baseline; gap:10px; padding:8px 12px; }
+  .gtr + .gtr { border-top:.5px solid rgba(60,60,67,.29); }
+  .gtr > span { flex:1; font-size:15px; color:var(--sec); }
+  .gtr > span.g { font-family:var(--greek); font-size:19px; color:var(--label); }
+  .gtr .speak { align-self:center; }
+  .cap { font-size:12px; font-weight:600; letter-spacing:.8px; color:var(--sec); text-transform:uppercase; }
+  .tip { display:flex; gap:10px; background:var(--olive-soft); border-radius:12px; padding:14px; font-size:15px; line-height:1.35; }
+  .radio { display:flex; justify-content:space-between; }
+  .radio .ck { color:var(--olive); font-weight:700; }
+  .home { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; border-radius:3px; background:#000; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Ellinika · Ελληνικά</h1>
+  <p>UI-Vorschau der iPhone-App, nachgebaut aus dem SwiftUI-Code (Farben, Abstände, Schriften und Texte aus <code>Theme.swift</code> und den Views). Vier Tabs: Vokabeln, Grammatik, Gespräche, Alphabet.</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="spk" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="t1" viewBox="0 0 28 24"><rect x="5" y="7" width="18" height="14" rx="2.5" fill="currentColor"/><path d="M7 4.5h14M9 2h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="t2" viewBox="0 0 28 24"><path d="M7 3h13a1.5 1.5 0 0 1 1.5 1.5V21H8.5A2.5 2.5 0 0 1 6 18.5V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18.5A2.5 2.5 0 0 1 8.5 16h13" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="t3" viewBox="0 0 28 24"><path d="M3 4h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-4 3v-3H3a0 0 0 0 1 0 0V6a2 2 0 0 1 0-2z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M20 9h3a2 2 0 0 1 2 2v6h-1v3l-4-3h-7a2 2 0 0 1-2-2" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="t4" viewBox="0 0 28 24"><text x="1" y="18" font-size="15" font-weight="700" fill="currentColor" font-family="Helvetica,Arial">abc</text></symbol>
+</svg>
+
+<template id="tabs-tpl"></template>
+
+<div class="grid">
+
+<!-- 1 Karteikarten -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="content">
+    <div class="navlarge">Vokabeln</div>
+    <div class="seg"><div class="on">Karteikarten</div><div>Quiz</div><div>Wortliste</div></div>
+    <div class="vstack" style="gap:16px;padding-top:8px">
+      <div class="stats card"><div><b>34/72</b><small>gelernt</small></div><div><b>8</b><small>fällig</small></div><div><b>5</b><small>Tage in Folge</small></div></div>
+      <div class="chips"><span class="chip">Alle</span><span class="chip on">Begrüßung</span><span class="chip">Zahlen</span><span class="chip">Essen &amp; Trinken</span></div>
+      <div class="pad vstack" style="gap:14px">
+        <div class="meta"><span class="l">Begrüßung · Fach 2</span><span>3 von 10</span></div>
+        <div class="progress"><i style="width:20%"></i></div>
+        <div class="panel vstack" style="min-height:236px;align-items:center;justify-content:center;gap:12px;text-align:center">
+          <div style="display:flex;gap:12px;align-items:center"><span class="gr" style="font-size:40px">Ευχαριστώ</span><span class="speak"><svg><use href="#spk"/></svg></span></div>
+          <i style="color:var(--sec)">efcharistó</i>
+          <div style="font-size:20px;font-weight:600">Danke</div>
+        </div>
+        <div style="display:flex;gap:12px"><div class="btn redb" style="flex:1">✕ Wusste ich nicht</div><div class="btn green" style="flex:1">✓ Wusste ich</div></div>
+      </div>
+      <div class="boxes"><div><b>2</b><small>neu</small></div><div><b>3</b><small>Fach 1</small></div><div><b>5</b><small>Fach 2</small></div><div><b>4</b><small>Fach 3</small></div><div><b>2</b><small>Fach 4</small></div><div><b>0</b><small>Fach 5</small></div></div>
+    </div>
+  </div>
+  <div class="tabbar" data-on="1"></div><div class="home"></div>
+</div></div><figcaption>Vokabeln · Karteikarten<span>Leitner-System, Karte aufgedeckt</span></figcaption></figure>
+
+<!-- 2 Quiz -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="content">
+    <div class="navlarge">Vokabeln</div>
+    <div class="seg"><div>Karteikarten</div><div class="on">Quiz</div><div>Wortliste</div></div>
+    <div class="vstack" style="gap:16px;padding-top:8px">
+      <div class="seg" style="margin-bottom:0"><div class="on">GR → DE</div><div>DE → GR</div><div>Buchstaben</div></div>
+      <div class="chips"><span class="chip">Alle</span><span class="chip">Begrüßung</span><span class="chip">Zahlen</span><span class="chip on">Essen &amp; Trinken</span></div>
+      <div class="pad vstack" style="gap:14px">
+        <div class="meta"><span class="l">Frage 4 von 10</span><span>3 richtig</span></div>
+        <div class="progress"><i style="width:30%"></i></div>
+        <div class="panel" style="min-height:146px;display:flex;align-items:center;justify-content:center;gap:12px"><span class="gr" style="font-size:36px">το ψωμί</span><span class="speak"><svg><use href="#spk"/></svg></span></div>
+        <div class="vstack" style="gap:10px">
+          <div class="opt wrong">der Käse <span class="ic">✕</span></div>
+          <div class="opt right">das Brot <span class="ic">✓</span></div>
+          <div class="opt dim">die Olive</div>
+          <div class="opt dim">der Fisch</div>
+        </div>
+        <div class="btn prom">Weiter</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar" data-on="1"></div><div class="home"></div>
+</div></div><figcaption>Vokabeln · Quiz<span>Antwort gewählt: falsch / richtig markiert</span></figcaption></figure>
+
+<!-- 3 Wortliste -->
+<figure><div class="phone"><div class="screen grouped">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="content">
+    <div class="navlarge">Vokabeln</div>
+    <div class="seg"><div>Karteikarten</div><div>Quiz</div><div class="on">Wortliste</div></div>
+    <div class="search">⌕ <span>Wort suchen</span></div>
+    <div class="sechead">Begrüßung</div>
+    <div class="list"><div class="group">
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Γεια σου</div><p>jia su · Hallo (du)</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Γεια σας</div><p>jia sas · Hallo (Sie / ihr)</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Καλημέρα</div><p>kaliméra · Guten Morgen</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Καλησπέρα</div><p>kalispéra · Guten Abend</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Καληνύχτα</div><p>kaliníchta · Gute Nacht</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Ευχαριστώ</div><p>efcharistó · Danke</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Παρακαλώ</div><p>parakaló · Bitte</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div class="row"><div class="t"><div class="gr" style="font-size:21px">Ναι</div><p>ne · Ja</p></div><span class="speak"><svg><use href="#spk"/></svg></span></div>
+    </div></div>
+  </div>
+  <div class="tabbar" data-on="1"></div><div class="home"></div>
+</div></div><figcaption>Vokabeln · Wortliste<span>durchsuchbar, nach Kategorien gruppiert</span></figcaption></figure>
+
+<!-- 4 Grammatik -->
+<figure><div class="phone"><div class="screen grouped">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="content">
+    <div class="navlarge">Grammatik</div>
+    <div class="list" style="padding-top:14px"><div class="group">
+      <div class="row"><div class="t"><h4>Der bestimmte Artikel</h4><p>ο, η, το – männlich, weiblich, sächlich</p></div><span class="badge full">9/9</span><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>είμαι – sein</h4><p>Das wichtigste Verb, unregelmäßig</p></div><span class="badge">4/6</span><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Verben auf -ω</h4><p>έχω, θέλω, μένω, πίνω …</p></div><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Verben auf -άω</h4><p>μιλάω, αγαπάω, πάω …</p></div><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Fragen und Verneinung</h4><p>δεν, τι, πού, πώς, πότε …</p></div><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Plural der Nomen</h4><p>οι δρόμοι, οι πόλεις, τα σπίτια</p></div><span class="chev">›</span></div>
+    </div></div>
+  </div>
+  <div class="tabbar" data-on="2"></div><div class="home"></div>
+</div></div><figcaption>Grammatik<span>6 Lektionen mit Bestwert-Badge</span></figcaption></figure>
+
+<!-- 5 Lektion -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="navinline"><span class="back"></span>Der bestimmte Artikel</div>
+  <div class="content pad vstack" style="gap:18px;padding-top:16px">
+    <div style="font-size:17px;line-height:1.35">Griechische Nomen haben drei Geschlechter wie im Deutschen. Das Geschlecht erkennst du meist an der Endung.</div>
+    <div class="vstack" style="gap:8px"><div class="cap">Artikel im Nominativ</div>
+      <div class="gtable">
+        <div class="gtr"><span></span><span style="font-weight:600">Singular</span><span style="font-weight:600">Plural</span></div>
+        <div class="gtr"><span>männlich</span><span class="g">ο</span><span class="g">οι</span><span class="speak s"><svg><use href="#spk"/></svg></span></div>
+        <div class="gtr"><span>weiblich</span><span class="g">η</span><span class="g">οι</span><span class="speak s"><svg><use href="#spk"/></svg></span></div>
+        <div class="gtr"><span>sächlich</span><span class="g">το</span><span class="g">τα</span><span class="speak s"><svg><use href="#spk"/></svg></span></div>
+      </div></div>
+    <div class="vstack" style="gap:8px"><div class="cap">Typische Endungen</div>
+      <div class="gtable">
+        <div class="gtr"><span>männlich</span><span class="g" style="font-size:17px">-ος, -ας, -ης</span><span class="g" style="font-size:17px">ο δρόμος, ο πατέρας</span></div>
+        <div class="gtr"><span>weiblich</span><span class="g" style="font-size:17px">-α, -η</span><span class="g" style="font-size:17px">η θάλασσα, η πόλη</span></div>
+        <div class="gtr"><span>sächlich</span><span class="g" style="font-size:17px">-ο, -ι, -μα</span><span class="g" style="font-size:17px">το νερό, το σπίτι</span></div>
+      </div></div>
+    <div class="tip"><span style="color:var(--olive)">💡</span><span>Das Geschlecht stimmt oft nicht mit dem Deutschen überein: <span class="gr">η θάλασσα</span> ist weiblich, das Meer sächlich.</span></div>
+    <div class="btn prom">✎ 9 Übungen starten</div>
+  </div>
+  <div class="tabbar" data-on="2"></div><div class="home"></div>
+</div></div><figcaption>Grammatik · Lektion<span>Erklärung, Tabellen, Tipp</span></figcaption></figure>
+
+<!-- 6 Übung -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="navinline"><span class="back">Grammatik</span>είμαι – sein</div>
+  <div class="content pad vstack" style="gap:14px;padding-top:16px">
+    <div class="meta"><span class="l">Übung 2 von 6</span><span>1 richtig</span></div>
+    <div class="progress"><i style="width:16.6%"></i></div>
+    <div class="panel vstack" style="min-height:156px;align-items:center;justify-content:center;gap:10px;text-align:center">
+      <div style="display:flex;gap:10px;align-items:center"><span class="gr" style="font-size:28px">Εσύ είσαι φοιτητής;</span><span class="speak"><svg><use href="#spk"/></svg></span></div>
+      <div style="font-size:15px;color:var(--sec)">Bist du Student?</div>
+    </div>
+    <div class="opt dim gr" style="font-size:21px">είστε</div>
+    <div class="opt right gr" style="font-size:21px">είσαι <span class="ic">✓</span></div>
+    <div class="opt dim gr" style="font-size:21px">είμαι</div>
+    <div class="btn prom">Weiter</div>
+  </div>
+  <div class="tabbar" data-on="2"></div><div class="home"></div>
+</div></div><figcaption>Grammatik · Übung<span>Lückentext, richtig beantwortet</span></figcaption></figure>
+
+<!-- 7 Gespräche -->
+<figure><div class="phone"><div class="screen grouped">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="content">
+    <div class="navlarge">Gespräche</div>
+    <div class="sechead">Frei sprechen</div>
+    <div class="list"><div class="group">
+      <div class="row" style="padding:15px 16px;gap:14px"><span style="width:36px;font-size:24px;color:var(--olive);text-align:center">✦</span><div class="t"><h4>Freies Gespräch mit Eleni</h4><p>KI-Gesprächspartnerin: antwortet auf Griechisch, übersetzt und korrigiert deine Fehler.</p></div><span class="chev">›</span></div>
+    </div></div>
+    <div class="sechead">Übungsdialoge</div>
+    <div class="list"><div class="group">
+      <div class="row"><div class="t"><h4>Im Café</h4><p>Du bestellst in einem Kafeneio in Thessaloniki.</p></div><span class="check">✓</span><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Kennenlernen</h4><p>Auf einer Feier triffst du Giorgos.</p></div><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Nach dem Weg fragen</h4><p>Du suchst in Athen die Akropolis.</p></div><span class="chev">›</span></div>
+      <div class="row"><div class="t"><h4>Auf dem Markt</h4><p>Wochenmarkt (<span class="gr">Λαϊκή</span>) in Chania.</p></div><span class="chev">›</span></div>
+    </div></div>
+    <div class="secfoot">Wähle in jeder Situation die passende Antwort. Funktioniert ohne Internet.</div>
+  </div>
+  <div class="tabbar" data-on="3"></div><div class="home"></div>
+</div></div><figcaption>Gespräche<span>KI-Tutorin + 4 Offline-Dialoge</span></figcaption></figure>
+
+<!-- 8 Dialog -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="navinline"><span class="back">Gespräche</span>Im Café<span class="tool">Hilfe</span></div>
+  <div class="content pad vstack" style="gap:10px;padding-top:10px">
+    <div style="font-size:15px;color:var(--sec)">Du bestellst in einem Kafeneio in Thessaloniki.</div>
+    <div class="bubble"><div class="who">Kellner</div><div class="g gr">Καλημέρα! Τι θα πάρετε; <span class="speak s"><svg><use href="#spk"/></svg></span></div><div class="d">Guten Morgen! Was nehmen Sie?</div></div>
+    <div class="bubble mine"><div class="g gr">Έναν καφέ, παρακαλώ.</div><div class="d">Einen Kaffee, bitte.</div></div>
+    <div class="bubble"><div class="who">Kellner</div><div class="g gr">Ζεστό ή κρύο; <span class="speak s"><svg><use href="#spk"/></svg></span></div><div class="d">Heiß oder kalt?</div></div>
+    <div class="vstack" style="gap:10px;padding-top:8px">
+      <div class="cap">Deine Antwort</div>
+      <div class="opt" style="display:block;font-weight:400"><span class="gr" style="font-size:18px">Πού είναι η θάλασσα;</span><br><span style="font-size:15px">Wo ist das Meer?</span></div>
+      <div class="opt" style="display:block;font-weight:400"><span class="gr" style="font-size:18px">Κρύο, παρακαλώ.</span><br><span style="font-size:15px">Kalt, bitte.</span></div>
+      <div class="opt wrong" style="font-weight:400"><span><span class="gr" style="font-size:18px">Έχω δύο παιδιά.</span><br><span style="font-size:15px">Ich habe zwei Kinder.</span></span><span class="ic">✕</span></div>
+      <div style="font-size:15px;color:var(--red)">„Ich habe zwei Kinder.“ passt hier nicht. Versuch es nochmal.</div>
+    </div>
+  </div>
+  <div class="tabbar" data-on="3"></div><div class="home"></div>
+</div></div><figcaption>Gespräche · Übungsdialog<span>Antwort auswählen, mit Hilfe-Übersetzung</span></figcaption></figure>
+
+<!-- 9 Eleni -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="navinline"><span class="back"></span>Eleni · Sich vorstellen</div>
+  <div class="content pad vstack" style="gap:12px;padding-top:14px">
+    <div class="bubble" style="max-width:88%"><div class="g gr" style="font-size:19px">Γεια σου! Είμαι η Ελένη. Πώς σε λένε; <span class="speak s"><svg><use href="#spk"/></svg></span></div><div class="d">Hallo! Ich bin Eleni. Wie heißt du?</div></div>
+    <div class="bubble mine gr" style="font-size:18px">Με λένε Paul. Είμαι από τη Γερμανία.</div>
+    <div class="bubble" style="max-width:88%"><div class="g gr" style="font-size:19px">Χάρηκα, Paul! Από ποια πόλη είσαι; <span class="speak s"><svg><use href="#spk"/></svg></span></div><div class="d">Freut mich, Paul! Aus welcher Stadt bist du?</div></div>
+    <div class="bubble mine gr" style="font-size:18px">Είμαι από το Μόναχο. Εγώ μένει εκεί δέκα χρόνια.</div>
+    <div class="bubble" style="max-width:88%"><div class="corr"><span style="color:var(--orange)">✎</span><span><span class="gr">μένει</span> → <span class="gr">μένω</span>: „ich wohne“ endet auf -ω.</span></div><div class="g gr" style="font-size:19px">Ωραία! Σου αρέσει το Μόναχο; <span class="speak s"><svg><use href="#spk"/></svg></span></div><div class="d">Schön! Gefällt dir München?</div></div>
+    <div style="display:flex;gap:8px;align-items:center;color:var(--sec);font-size:15px"><span style="letter-spacing:2px">⋯</span>Eleni schreibt …</div>
+  </div>
+  <div class="composer"><div class="field">Schreib auf Griechisch …</div><div class="send">↑</div></div>
+  <div class="tabbar" data-on="3"></div><div class="home"></div>
+</div></div><figcaption>Gespräche · Eleni (KI)<span>Antwort + Übersetzung + Korrektur</span></figcaption></figure>
+
+<!-- 10 Alphabet -->
+<figure><div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
+  <div class="content">
+    <div class="navlarge">Alphabet</div>
+    <div class="pad vstack" style="gap:16px;padding-top:10px">
+      <div style="font-size:15px;color:var(--sec);line-height:1.35">Tippe auf einen Buchstaben, um seinen Namen zu hören. Lange drücken markiert ihn als gelernt (5/24).</div>
+      <div class="lgrid">
+        <div class="lcell known"><div class="L gr">Α α <span class="seal">✓</span></div><b>Άλφα · Alfa</b><small>a wie in „Vater“</small></div>
+        <div class="lcell known"><div class="L gr">Β β <span class="seal">✓</span></div><b>Βήτα · Vita</b><small>w wie in „Wasser“</small></div>
+        <div class="lcell known"><div class="L gr">Γ γ <span class="seal">✓</span></div><b>Γάμμα · Gamma</b><small>weiches gh; vor e/i wie j</small></div>
+        <div class="lcell"><div class="L gr">Δ δ</div><b>Δέλτα · Delta</b><small>stimmhaftes th, engl. „this“</small></div>
+        <div class="lcell"><div class="L gr">Ε ε</div><b>Έψιλον · Epsilon</b><small>e wie in „Bett“</small></div>
+        <div class="lcell known"><div class="L gr">Ζ ζ <span class="seal">✓</span></div><b>Ζήτα · Zita</b><small>stimmhaftes s wie „Sonne“</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar" data-on="4"></div><div class="home"></div>
+</div></div><figcaption>Alphabet<span>24 Buchstaben, gelernte markiert</span></figcaption></figure>
+
+</div>
+
+<script>
+  const tabs = [["t1","Vokabeln"],["t2","Grammatik"],["t3","Gespräche"],["t4","Alphabet"]];
+  document.querySelectorAll(".tabbar").forEach(tb => {
+    const on = +tb.dataset.on;
+    tb.innerHTML = tabs.map(([i,l],k) => `<div class="tab${k+1===on?" on":""}"><svg><use href="#${i}"/></svg>${l}</div>`).join("");
+  });
+</script>
+</body>
+</html>
