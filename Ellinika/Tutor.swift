@@ -1,44 +1,71 @@
 import SwiftUI
-import Security
 
-// MARK: API-Schlüssel im Schlüsselbund
-enum Keychain {
-    private static let service = "app.ellinika.anthropic-key"
-    static func get() -> String? {
-        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-                                kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
-        var out: AnyObject?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
-        return String(data: d, encoding: .utf8)
-    }
-    static func set(_ value: String?) {
-        let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
-        SecItemDelete(base as CFDictionary)
-        guard let value, !value.isEmpty else { return }
-        var add = base
-        add[kSecValueData as String] = Data(value.utf8)
-        SecItemAdd(add as CFDictionary, nil)
-    }
-}
-
-// MARK: Claude API (Messages, raw HTTP – es gibt kein offizielles Swift-SDK)
+// MARK: KI-Anbindung (raw HTTP): ChatGPT über die OpenAI Chat Completions API, Claude über die Anthropic Messages API
 struct ChatMsg: Identifiable { let id = UUID(); let role: String; let text: String; var hidden = false }
 
 enum TutorError: LocalizedError {
-    case api(Int, String), refusal, empty
+    case api(Int, String), refusal, empty, noKey
     var errorDescription: String? {
         switch self {
-        case .api(401, _): "Der API-Schlüssel wurde abgelehnt. Prüfe ihn über das Schlüssel-Symbol oben rechts."
-        case .api(429, _): "Gerade zu viele Anfragen. Warte einen Moment und sende die Nachricht erneut."
+        case .api(401, _): "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Gespräche → Konto (Personen-Symbol oben rechts)."
+        case .api(429, let msg): "Zu viele Anfragen oder kein Guthaben auf deinem KI-Konto. Warte einen Moment oder prüfe dein Guthaben. (\(msg))"
+        case .api(404, let msg): "Das Modell wurde nicht gefunden. Prüfe den Modellnamen unter Gespräche → Konto. (\(msg))"
+        case .api(0, let msg): "Keine Verbindung: \(msg)"
         case .api(let code, let msg): "Fehler \(code): \(msg)"
         case .refusal: "Auf diese Nachricht kann Eleni nicht antworten. Formuliere sie bitte anders."
         case .empty: "Die Antwort war leer. Sende die Nachricht bitte erneut."
+        case .noKey: "Kein API-Schlüssel hinterlegt. Melde dich unter Gespräche → Konto an."
         }
     }
 }
 
 enum TutorAPI {
-    static func reply(history: [ChatMsg], system: String, key: String) async throws -> String {
+    /// Antwort von der aktuell gewählten KI (Anbieter, Schlüssel und Modell aus dem Konto).
+    static func reply(history: [ChatMsg], system: String) async throws -> String {
+        let provider = Account.provider
+        guard let key = Keychain.get(provider) else { throw TutorError.noKey }
+        switch provider {
+        case .openai: return try await openAI(history: history, system: system, key: key)
+        case .claude: return try await claude(history: history, system: system, key: key)
+        }
+    }
+
+    /// Prüft bei der Anmeldung, ob der Schlüssel gültig ist (listet nur die Modelle auf, kostet nichts).
+    static func verify(provider: AIProvider, key: String) async throws {
+        var req: URLRequest
+        switch provider {
+        case .openai:
+            req = URLRequest(url: URL(string: "https://api.openai.com/v1/models")!)
+            req.setValue("Bearer \(key)", forHTTPHeaderField: "authorization")
+        case .claude:
+            req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/models")!)
+            req.setValue(key, forHTTPHeaderField: "x-api-key")
+            req.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
+        }
+        req.timeoutInterval = 30
+        _ = try await send(req)
+    }
+
+    private static func openAI(history: [ChatMsg], system: String, key: String) async throws -> String {
+        var req = URLRequest(url: URL(string: "https://api.openai.com/v1/chat/completions")!)
+        req.httpMethod = "POST"
+        req.timeoutInterval = 120
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.setValue("Bearer \(key)", forHTTPHeaderField: "authorization")
+        let body: [String: Any] = [
+            "model": Account.openAIModel,
+            "messages": [["role": "system", "content": system]] + history.map { ["role": $0.role, "content": $0.text] },
+        ]
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let json = try await send(req)
+        let message = ((json["choices"] as? [[String: Any]])?.first?["message"]) as? [String: Any] ?? [:]
+        if let refusal = message["refusal"] as? String, !refusal.isEmpty { throw TutorError.refusal }
+        let text = (message["content"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty { throw TutorError.empty }
+        return text
+    }
+
+    private static func claude(history: [ChatMsg], system: String, key: String) async throws -> String {
         var req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         req.httpMethod = "POST"
         req.timeoutInterval = 120
@@ -55,13 +82,7 @@ enum TutorAPI {
             "messages": history.map { ["role": $0.role, "content": $0.text] },
         ]
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
-        let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else {
-            let msg = (json["error"] as? [String: Any])?["message"] as? String ?? "Unbekannter Fehler"
-            throw TutorError.api(status, msg)
-        }
+        let json = try await send(req)
         if json["stop_reason"] as? String == "refusal" { throw TutorError.refusal }
         let blocks = json["content"] as? [[String: Any]] ?? []
         let text = blocks.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }
@@ -70,10 +91,25 @@ enum TutorAPI {
         return text
     }
 
+    /// Schickt die Anfrage ab und liefert das JSON. Beide Anbieter melden Fehler als {"error": {"message": …}}.
+    private static func send(_ req: URLRequest) async throws -> [String: Any] {
+        let data: Data, resp: URLResponse
+        do { (data, resp) = try await URLSession.shared.data(for: req) }
+        catch { throw TutorError.api(0, error.localizedDescription) }
+        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else {
+            let msg = (json["error"] as? [String: Any])?["message"] as? String ?? "Unbekannter Fehler"
+            throw TutorError.api(status, msg)
+        }
+        return json
+    }
+
     static func systemPrompt(level: String, topic: String) -> String {
         """
         Du bist Eleni, eine freundliche Griechischlehrerin aus Thessaloniki. Du führst mit einer deutschsprachigen Person ein Gespräch auf Neugriechisch, damit sie Sprechen und Schreiben übt.
         Niveau der Person: \(level). Thema des Gesprächs: \(topic).
+        \(Account.name.isEmpty ? "" : "Die Person heißt \(Account.name). Sprich sie mit Vornamen und mit du an.")
 
         So antwortest du:
         - Schreib auf Griechisch, kurz (ein bis drei Sätze), und ende meist mit einer Frage, damit das Gespräch weitergeht.
@@ -92,8 +128,11 @@ struct TutorSetupView: View {
     static let topics = ["Sich vorstellen", "Im Café bestellen", "Urlaub in Griechenland", "Familie und Freunde", "Mein Alltag", "Freies Thema"]
     @AppStorage("tutorLevel") private var level = levels[0]
     @AppStorage("tutorTopic") private var topic = topics[0]
-    @State private var hasKey = Keychain.get() != nil
-    @State private var showKey = false
+    @AppStorage(Account.providerKey) private var providerRaw = AIProvider.openai.rawValue
+    @State private var showAccount = false
+    @State private var refresh = 0
+
+    private var provider: AIProvider { AIProvider(rawValue: providerRaw) ?? .openai }
 
     var body: some View {
         Form {
@@ -104,49 +143,22 @@ struct TutorSetupView: View {
                 Picker("Thema", selection: $topic) { ForEach(Self.topics, id: \.self) { Text($0) } }.pickerStyle(.inline).labelsHidden()
             }
             Section {
-                if hasKey {
+                if Keychain.get(provider) != nil {
                     NavigationLink { TutorChatView(level: level, topic: topic) } label: {
                         Label("Gespräch beginnen", systemImage: "bubble.left.and.text.bubble.right").font(.headline)
                     }
-                    Button("API-Schlüssel ändern") { showKey = true }
+                    Button { showAccount = true } label: { Label("KI: \(provider.title) · ändern", systemImage: "person.crop.circle") }
                 } else {
-                    Button { showKey = true } label: { Label("API-Schlüssel hinterlegen", systemImage: "key") }
+                    Button { showAccount = true } label: { Label("Anmelden mit \(provider.title)-Schlüssel", systemImage: "key") }
                 }
             } footer: {
-                Text("Eleni nutzt Claude von Anthropic. Dafür brauchst du einen eigenen API-Schlüssel von console.anthropic.com. Er wird nur im Schlüsselbund dieses iPhones gespeichert. Jede Nachricht verursacht geringe Kosten auf deinem Anthropic-Konto.")
+                Text("Eleni nutzt \(provider.title) von \(provider.company) mit deinem eigenen API-Schlüssel. Er liegt nur im Schlüsselbund dieses iPhones. Jede Nachricht verursacht geringe Kosten auf deinem \(provider.company)-Konto.")
             }
+            .id(refresh)
         }
         .navigationTitle("Gespräch mit Eleni")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showKey) { KeySheet { hasKey = Keychain.get() != nil } }
-    }
-}
-
-struct KeySheet: View {
-    var onSave: () -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var key = ""
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    SecureField("sk-ant-…", text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
-                } footer: { Text("Den Schlüssel erstellst du unter console.anthropic.com → API Keys.") }
-                if Keychain.get() != nil {
-                    Button("Gespeicherten Schlüssel löschen", role: .destructive) { Keychain.set(nil); onSave(); dismiss() }
-                }
-            }
-            .navigationTitle("API-Schlüssel")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") { Keychain.set(key.trimmingCharacters(in: .whitespacesAndNewlines)); onSave(); dismiss() }
-                        .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-        }
-        .presentationDetents([.medium])
+        .sheet(isPresented: $showAccount, onDismiss: { refresh += 1 }) { AccountView() }
     }
 }
 
@@ -220,11 +232,10 @@ struct TutorChatView: View {
     }
 
     private func send() async {
-        guard let key = Keychain.get() else { error = "Kein API-Schlüssel hinterlegt."; return }
         loading = true; error = nil
         defer { loading = false }
         do {
-            let text = try await TutorAPI.reply(history: messages, system: TutorAPI.systemPrompt(level: level, topic: topic), key: key)
+            let text = try await TutorAPI.reply(history: messages, system: TutorAPI.systemPrompt(level: level, topic: topic))
             messages.append(ChatMsg(role: "assistant", text: text))
             store.touchStreak()
         } catch {

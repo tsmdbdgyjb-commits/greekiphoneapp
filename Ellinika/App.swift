@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct EllinikaApp: App {
     @State private var store = Store()
+    init() { Account.migrateIfNeeded() }
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -13,7 +14,11 @@ struct EllinikaApp: App {
 }
 
 struct RootView: View {
+    @AppStorage(Account.onboardedKey) private var onboarded = false
     var body: some View {
+        if onboarded { tabs } else { LoginView() }
+    }
+    private var tabs: some View {
         TabView {
             VocabView()
                 .tabItem { Label("Vokabeln", systemImage: "rectangle.stack") }

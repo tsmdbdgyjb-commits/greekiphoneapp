@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ConversationsView: View {
     @Environment(Store.self) private var store
+    @State private var showAccount = false
     var body: some View {
         NavigationStack {
             List {
@@ -11,7 +12,7 @@ struct ConversationsView: View {
                             Image(systemName: "sparkles").font(.title2).foregroundStyle(Theme.olive).frame(width: 36)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("Freies Gespräch mit Eleni").font(.headline)
-                                Text("KI-Gesprächspartnerin: antwortet auf Griechisch, übersetzt und korrigiert deine Fehler.")
+                                Text("KI-Gesprächspartnerin (ChatGPT oder Claude): antwortet auf Griechisch, übersetzt und korrigiert deine Fehler.")
                                     .font(.subheadline).foregroundStyle(.secondary)
                             }
                         }
@@ -37,6 +38,11 @@ struct ConversationsView: View {
                 } header: { Text("Übungsdialoge") } footer: { Text("Wähle in jeder Situation die passende Antwort. Funktioniert ohne Internet.") }
             }
             .navigationTitle("Gespräche")
+            .toolbar {
+                Button { showAccount = true } label: { Image(systemName: "person.crop.circle") }
+                    .accessibilityLabel("Konto")
+            }
+            .sheet(isPresented: $showAccount) { AccountView() }
         }
     }
 }
