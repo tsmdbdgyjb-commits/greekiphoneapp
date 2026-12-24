@@ -59,3 +59,8 @@ data=json.dumps(out,ensure_ascii=False,separators=(',',':')).replace('<','\\u003
 html=open(os.path.join(ROOT,'app.html')).read()
 assert '/*DATA*/null' in html
 open(os.path.join(ROOT,'index.html'),'w').write(html.replace('/*DATA*/null',data))
+# GitHub Pages liefert den Ordner docs/ aus
+import shutil
+docs=os.path.join(ROOT,'..','docs'); os.makedirs(docs,exist_ok=True)
+for f in ['index.html','manifest.webmanifest','sw.js','icon-180.png','icon-192.png','icon-512.png']: shutil.copy(os.path.join(ROOT,f),docs)
+open(os.path.join(docs,'.nojekyll'),'w').close()

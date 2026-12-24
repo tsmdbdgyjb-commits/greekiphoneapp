@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Ellinika">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f3f4ef">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%235f6f22'/%3E%3Ctext x='90' y='128' font-size='118' text-anchor='middle' fill='%23fff' font-family='Georgia,serif'%3E%CE%B1%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235f6f22'/%3E%3Ctext x='90' y='128' font-size='118' text-anchor='middle' fill='%23fff' font-family='Georgia,serif'%3E%CE%B1%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;
@@ -499,6 +500,7 @@ function settings() {
    <div class="sechead">KI für Gespräche und neue Lesetexte</div>
    <div class="panel stack small">${sampleFn ? '<p style="margin:0">✓ Die App läuft in Claude. Eleni nutzt Claude, ein Schlüssel ist nicht nötig.</p>' : `<p style="margin:0">Außerhalb von Claude kannst du einen OpenAI-API-Schlüssel hinterlegen. Er bleibt nur in diesem Browser gespeichert.</p>
     <input id="skey" type="password" autocomplete="off" placeholder="OpenAI-Schlüssel (sk-…)" value="${getKey() ? '••••••••' : ''}">
+    <label class="small sec" for="smodel">OpenAI-Modell</label><input id="smodel" type="text" autocomplete="off" value="${esc(pref('ellinika-model', 'gpt-6.3-astra'))}">
     <div class="btns"><button class="btn soft" data-act="savekey">Speichern</button><button class="btn red" data-act="delkey">Entfernen</button></div>`}</div>
    <div class="sechead">Lernfortschritt</div>
    <div class="panel small sec">${learned()} Wörter gelernt, ${Object.keys(S.cards).length} begonnen, Serie ${S.streak} Tage. ${dbDoc ? 'Wird mit deinem Claude-Konto gespeichert und auf allen Geräten abgeglichen.' : 'Wird in diesem Browser gespeichert.'}</div>
@@ -573,10 +575,13 @@ document.addEventListener('input', e => {
   if (e.target.id === 'wq') { V.q = e.target.value; V.focus = true; render(); }
   if (e.target.id === 'clz') V.input = e.target.value;
   if (e.target.id === 'cin' && chat) chat.draft = e.target.value;
+  if (e.target.id === 'smodel') setPref('ellinika-model', e.target.value.trim() || 'gpt-6.3-astra');
   if (e.target.id === 'sname') { S.name = e.target.value.trim(); persist(); }
 });
 
 // Ansicht nach einer neuen Version wiederherstellen
+// Offline-Betrieb, wenn die App auf einer eigenen Adresse liegt (z. B. GitHub Pages)
+if (!window.claude && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ tab: route.tab, mode: route.mode, view: route.view === 'chat' ? null : route.view, id: route.id }));
 const start = d => { if (d && d.tab) route = Object.assign(route, d); else readHash(); render(); };
