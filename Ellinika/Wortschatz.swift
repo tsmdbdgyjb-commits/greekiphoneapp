@@ -7,7 +7,7 @@ import Foundation
 let extraWords: [(String, String, String, Cat)] = {
     var out: [(String, String, String, Cat)] = []
     var cat = Cat.alltag
-    for line in wortschatz.split(separator: "\n") {
+    for line in [wortschatz, wortschatz2].joined(separator: "\n").split(separator: "\n") {
         let t = line.trimmingCharacters(in: .whitespaces)
         if t.isEmpty { continue }
         if t.hasPrefix("@") { cat = Cat(rawValue: String(t.dropFirst())) ?? cat; continue }

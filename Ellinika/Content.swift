@@ -1,7 +1,7 @@
 import Foundation
 
 enum Cat: String, CaseIterable, Identifiable, Codable {
-    case gruss, gespraech, zahl, zeit, essen, fam, herkunft, alltag, stadt, reise, hotel, strand, einkauf, koerper, adj, klein, verb
+    case gruss, gespraech, zahl, zeit, essen, fam, herkunft, alltag, haus, stadt, reise, hotel, strand, tiere, freizeit, kultur, einkauf, medien, koerper, gefuehl, adj, klein, verb
     var id: Self { self }
     var title: String {
         switch self {
@@ -13,12 +13,18 @@ enum Cat: String, CaseIterable, Identifiable, Codable {
         case .fam: "Familie"
         case .herkunft: "Herkunft & Beruf"
         case .alltag: "Alltag"
+        case .haus: "Haus & Haushalt"
         case .stadt: "In der Stadt"
         case .reise: "Reisen"
         case .hotel: "Unterkunft"
         case .strand: "Strand & Natur"
+        case .tiere: "Tiere & Pflanzen"
+        case .freizeit: "Freizeit & Sport"
+        case .kultur: "Kultur & Religion"
         case .einkauf: "Einkaufen"
+        case .medien: "Technik & Medien"
         case .koerper: "Gesundheit & Notfall"
+        case .gefuehl: "Gefühle & Charakter"
         case .adj: "Eigenschaften"
         case .klein: "Kleine Wörter"
         case .verb: "Verben"
