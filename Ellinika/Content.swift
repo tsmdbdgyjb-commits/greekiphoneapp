@@ -1,15 +1,26 @@
 import Foundation
 
 enum Cat: String, CaseIterable, Identifiable, Codable {
-    case gruss, zahl, essen, fam, alltag, verb
+    case gruss, gespraech, zahl, zeit, essen, fam, herkunft, alltag, stadt, reise, hotel, strand, einkauf, koerper, adj, klein, verb
     var id: Self { self }
     var title: String {
         switch self {
         case .gruss: "Begrüßung"
+        case .gespraech: "Gespräch"
         case .zahl: "Zahlen"
+        case .zeit: "Zeit"
         case .essen: "Essen & Trinken"
         case .fam: "Familie"
+        case .herkunft: "Herkunft & Beruf"
         case .alltag: "Alltag"
+        case .stadt: "In der Stadt"
+        case .reise: "Reisen"
+        case .hotel: "Unterkunft"
+        case .strand: "Strand & Natur"
+        case .einkauf: "Einkaufen"
+        case .koerper: "Gesundheit & Notfall"
+        case .adj: "Eigenschaften"
+        case .klein: "Kleine Wörter"
         case .verb: "Verben"
         }
     }
@@ -52,9 +63,9 @@ private let rawWords: [(String, String, String, Cat)] = [
     ("η οικογένεια", "i ikojénia", "die Familie", .fam),
     ("το σπίτι", "to spíti", "das Haus", .alltag), ("η θάλασσα", "i thálassa", "das Meer", .alltag),
     ("ο ήλιος", "o ílios", "die Sonne", .alltag), ("ο δρόμος", "o drómos", "die Straße", .alltag),
-    ("η πόλη", "i póli", "die Stadt", .alltag), ("σήμερα", "símera", "heute", .alltag),
-    ("αύριο", "ávrio", "morgen", .alltag), ("χθες", "chthes", "gestern", .alltag),
-    ("τώρα", "tóra", "jetzt", .alltag), ("Πού;", "pu?", "Wo?", .alltag),
+    ("η πόλη", "i póli", "die Stadt", .alltag), ("σήμερα", "símera", "heute", .zeit),
+    ("αύριο", "ávrio", "morgen", .zeit), ("χθες", "chthes", "gestern", .zeit),
+    ("τώρα", "tóra", "jetzt", .zeit), ("Πού;", "pu?", "Wo?", .alltag),
     ("Πόσο κάνει;", "póso káni?", "Was kostet das?", .alltag),
     ("είμαι", "íme", "ich bin", .verb), ("έχω", "écho", "ich habe", .verb), ("θέλω", "thélo", "ich will", .verb),
     ("μιλάω", "miláo", "ich spreche", .verb), ("καταλαβαίνω", "katalavéno", "ich verstehe", .verb),
@@ -63,7 +74,8 @@ private let rawWords: [(String, String, String, Cat)] = [
     ("πάω", "páo", "ich gehe", .verb), ("μένω", "méno", "ich wohne", .verb),
     ("αγαπάω", "agapáo", "ich liebe", .verb), ("μαθαίνω", "mathéno", "ich lerne", .verb),
 ]
-let words: [Word] = rawWords.enumerated().map { Word(id: $0.offset, gr: $0.element.0, tr: $0.element.1, de: $0.element.2, cat: $0.element.3) }
+// Reihenfolge nicht ändern: Die Position ist die ID des gespeicherten Lernfortschritts.
+let words: [Word] = (rawWords + extraWords).enumerated().map { Word(id: $0.offset, gr: $0.element.0, tr: $0.element.1, de: $0.element.2, cat: $0.element.3) }
 
 struct Letter { let upper: String; let lower: String; let name: String; let latin: String; let sound: String }
 let letters: [Letter] = [
