@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct VocabView: View {
-    enum Mode: String, CaseIterable { case karten = "Karteikarten", quiz = "Quiz", liste = "Wortliste" }
+    enum Mode: String, CaseIterable { case karten = "Karten", quiz = "Quiz", luecke = "Lückentext", liste = "Wortliste" }
     @State private var mode: Mode = .karten
     var body: some View {
         NavigationStack {
@@ -14,6 +14,7 @@ struct VocabView: View {
                 switch mode {
                 case .karten: CardsView()
                 case .quiz: QuizView()
+                case .luecke: ClozeView()
                 case .liste: WordListView()
                 }
             }
