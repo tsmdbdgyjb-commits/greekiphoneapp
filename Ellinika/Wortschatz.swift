@@ -912,7 +912,7 @@ private let wortschatz = """
 βαρετός | varetós | langweilig
 ενδιαφέρων | endiaféron | interessant
 υπέροχος | ipérochos | wunderbar
-τέλειος | télios | perfekt
+τέλειος | télios | perfekt (Adjektiv)
 γλυκός | glikós | süß
 αλμυρός | almirós | salzig
 ξινός | xinós | sauer

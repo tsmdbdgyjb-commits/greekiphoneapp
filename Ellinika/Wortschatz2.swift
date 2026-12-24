@@ -840,7 +840,6 @@ let wortschatz2 = """
 @gespraech
 Τι συμβαίνει; | ti simvéni? | Was ist los?
 Όλα καλά; | óla kalá? | Alles gut?
-Όλα καλά | óla kalá | Alles in Ordnung
 Τι νέα; | ti néa? | Was gibt's Neues?
 Τίποτα το ιδιαίτερο | típota to idiétero | Nichts Besonderes
 Πώς πέρασες; | pos pérases? | Wie war's?
