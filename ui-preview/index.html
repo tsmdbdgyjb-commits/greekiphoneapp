@@ -133,7 +133,7 @@
 <body>
 <header class="page">
   <h1>Ellinika · Ελληνικά</h1>
-  <p>UI-Vorschau der iPhone-App, nachgebaut aus dem SwiftUI-Code (Farben, Abstände, Schriften und Texte aus <code>Theme.swift</code> und den Views). Vier Tabs: Vokabeln, Grammatik, Gespräche, Alphabet.</p>
+  <p>UI-Vorschau der iPhone-App, nachgebaut aus dem SwiftUI-Code (Farben, Abstände, Schriften und Texte aus <code>Theme.swift</code> und den Views). Fünf Tabs: Vokabeln, Grammatik, Lesen, Gespräche, Alphabet. Die neuen Funktionen zeigt <a href="neu.html">neu.html</a>.</p>
 </header>
 
 <svg width="0" height="0" style="position:absolute">
@@ -141,6 +141,7 @@
   <symbol id="t1" viewBox="0 0 28 24"><rect x="5" y="7" width="18" height="14" rx="2.5" fill="currentColor"/><path d="M7 4.5h14M9 2h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="t2" viewBox="0 0 28 24"><path d="M7 3h13a1.5 1.5 0 0 1 1.5 1.5V21H8.5A2.5 2.5 0 0 1 6 18.5V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18.5A2.5 2.5 0 0 1 8.5 16h13" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="t3" viewBox="0 0 28 24"><path d="M3 4h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-4 3v-3H3a0 0 0 0 1 0 0V6a2 2 0 0 1 0-2z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M20 9h3a2 2 0 0 1 2 2v6h-1v3l-4-3h-7a2 2 0 0 1-2-2" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="t5" viewBox="0 0 28 24"><path d="M14 6c-3-2-7-2.5-10-2v14c3-.5 7 0 10 2 3-2 7-2.5 10-2V4c-3-.5-7 0-10 2zM14 6v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   <symbol id="t4" viewBox="0 0 28 24"><text x="1" y="18" font-size="15" font-weight="700" fill="currentColor" font-family="Helvetica,Arial">abc</text></symbol>
 </svg>
 
@@ -153,7 +154,7 @@
   <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
   <div class="content">
     <div class="navlarge">Vokabeln</div>
-    <div class="seg"><div class="on">Karteikarten</div><div>Quiz</div><div>Wortliste</div></div>
+    <div class="seg"><div class="on">Karten</div><div>Quiz</div><div>Lückentext</div><div>Wortliste</div></div>
     <div class="vstack" style="gap:16px;padding-top:8px">
       <div class="stats card"><div><b>34/2150</b><small>gelernt</small></div><div><b>8</b><small>fällig</small></div><div><b>5</b><small>Tage in Folge</small></div></div>
       <div class="chips"><span class="chip">Alle</span><span class="chip on">Begrüßung</span><span class="chip">Zahlen</span><span class="chip">Essen &amp; Trinken</span></div>
@@ -178,7 +179,7 @@
   <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
   <div class="content">
     <div class="navlarge">Vokabeln</div>
-    <div class="seg"><div>Karteikarten</div><div class="on">Quiz</div><div>Wortliste</div></div>
+    <div class="seg"><div>Karten</div><div class="on">Quiz</div><div>Lückentext</div><div>Wortliste</div></div>
     <div class="vstack" style="gap:16px;padding-top:8px">
       <div class="seg" style="margin-bottom:0"><div class="on">GR → DE</div><div>DE → GR</div><div>Buchstaben</div></div>
       <div class="chips"><span class="chip">Alle</span><span class="chip">Begrüßung</span><span class="chip">Zahlen</span><span class="chip on">Essen &amp; Trinken</span></div>
@@ -204,7 +205,7 @@
   <div class="status"><span>9:41</span><span class="r">●●●● <span class="bat"></span></span></div>
   <div class="content">
     <div class="navlarge">Vokabeln</div>
-    <div class="seg"><div>Karteikarten</div><div>Quiz</div><div class="on">Wortliste</div></div>
+    <div class="seg"><div>Karten</div><div>Quiz</div><div>Lückentext</div><div class="on">Wortliste</div></div>
     <div class="search">⌕ <span>Wort suchen</span></div>
     <div class="sechead">Begrüßung</div>
     <div class="list"><div class="group">
@@ -300,7 +301,7 @@
     </div></div>
     <div class="secfoot">Wähle in jeder Situation die passende Antwort. Funktioniert ohne Internet.</div>
   </div>
-  <div class="tabbar" data-on="3"></div><div class="home"></div>
+  <div class="tabbar" data-on="4"></div><div class="home"></div>
 </div></div><figcaption>Gespräche<span>KI-Tutorin + 4 Offline-Dialoge</span></figcaption></figure>
 
 <!-- 8 Dialog -->
@@ -320,7 +321,7 @@
       <div style="font-size:15px;color:var(--red)">„Ich habe zwei Kinder.“ passt hier nicht. Versuch es nochmal.</div>
     </div>
   </div>
-  <div class="tabbar" data-on="3"></div><div class="home"></div>
+  <div class="tabbar" data-on="4"></div><div class="home"></div>
 </div></div><figcaption>Gespräche · Übungsdialog<span>Antwort auswählen, mit Hilfe-Übersetzung</span></figcaption></figure>
 
 <!-- 9 Eleni -->
@@ -336,7 +337,7 @@
     <div style="display:flex;gap:8px;align-items:center;color:var(--sec);font-size:15px"><span style="letter-spacing:2px">⋯</span>Eleni schreibt …</div>
   </div>
   <div class="composer"><div class="field">Schreib auf Griechisch …</div><div class="send">↑</div></div>
-  <div class="tabbar" data-on="3"></div><div class="home"></div>
+  <div class="tabbar" data-on="4"></div><div class="home"></div>
 </div></div><figcaption>Gespräche · Eleni (KI)<span>Antwort + Übersetzung + Korrektur</span></figcaption></figure>
 
 <!-- 10 Alphabet -->
@@ -356,13 +357,13 @@
       </div>
     </div>
   </div>
-  <div class="tabbar" data-on="4"></div><div class="home"></div>
+  <div class="tabbar" data-on="5"></div><div class="home"></div>
 </div></div><figcaption>Alphabet<span>24 Buchstaben, gelernte markiert</span></figcaption></figure>
 
 </div>
 
 <script>
-  const tabs = [["t1","Vokabeln"],["t2","Grammatik"],["t3","Gespräche"],["t4","Alphabet"]];
+  const tabs = [["t1","Vokabeln"],["t2","Grammatik"],["t5","Lesen"],["t3","Gespräche"],["t4","Alphabet"]];
   document.querySelectorAll(".tabbar").forEach(tb => {
     const on = +tb.dataset.on;
     tb.innerHTML = tabs.map(([i,l],k) => `<div class="tab${k+1===on?" on":""}"><svg><use href="#${i}"/></svg>${l}</div>`).join("");
