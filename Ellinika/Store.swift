@@ -10,6 +10,7 @@ struct Saved: Codable {
     var lastDay: Date? = nil
     var grammarBest: [String: Int] = [:]
     var dialogsDone: Set<String> = []
+    var readingBest: [String: Int]? = nil // optional, damit ältere Speicherstände ohne dieses Feld weiter geladen werden
 }
 
 @Observable
@@ -65,6 +66,12 @@ final class Store {
 
     func recordGrammar(_ id: String, score: Int) {
         saved.grammarBest[id] = max(saved.grammarBest[id] ?? 0, score)
+        touchStreak(); persist()
+    }
+    func recordReading(_ id: String, score: Int) {
+        var best = saved.readingBest ?? [:]
+        best[id] = max(best[id] ?? 0, score)
+        saved.readingBest = best
         touchStreak(); persist()
     }
     func recordDialog(_ id: String) {

@@ -24,6 +24,8 @@ struct RootView: View {
                 .tabItem { Label("Vokabeln", systemImage: "rectangle.stack") }
             GrammarListView()
                 .tabItem { Label("Grammatik", systemImage: "text.book.closed") }
+            ReadingListView()
+                .tabItem { Label("Lesen", systemImage: "book") }
             ConversationsView()
                 .tabItem { Label("Gespräche", systemImage: "bubble.left.and.bubble.right") }
             AlphabetView()
