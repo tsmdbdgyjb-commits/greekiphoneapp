@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ellinika</title>
+<meta name="claude:search" content="Ellinika ist eine Lern-App für Neugriechisch für Deutschsprachige, als Web-App im Stil einer iPhone-App. Man lernt Vokabeln mit Karteikarten, Quiz und Lückentext, übt Grammatik, liest Texte mit Verständnisfragen, spielt Alltagsdialoge durch und lernt das Alphabet. Olivgrüne, ruhige Oberfläche mit Tab-Leiste unten, ähnlich wie Vokabeltrainer und Sprachkurs-Apps.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ellinika">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f4ef">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%235f6f22'/%3E%3Ctext x='90' y='128' font-size='118' text-anchor='middle' fill='%23fff' font-family='Georgia,serif'%3E%CE%B1%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235f6f22'/%3E%3Ctext x='90' y='128' font-size='118' text-anchor='middle' fill='%23fff' font-family='Georgia,serif'%3E%CE%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;
+ --olive:light-dark(#5f6f22,#b5c46a);--olive-soft:light-dark(rgba(95,111,34,.15),rgba(181,196,106,.18));
+ --sea:light-dark(#1d5c86,#7fb6dc);--sea-soft:light-dark(rgba(29,92,134,.13),rgba(127,182,220,.18));
+ --bg:light-dark(#f3f4ef,#12161b);--surface:light-dark(#fff,#1b2128);--line:light-dark(rgba(60,60,67,.2),rgba(235,235,245,.16));
+ --ink:light-dark(#111,#f2f2f2);--sec:light-dark(rgba(60,60,67,.65),rgba(235,235,245,.6));
+ --green:light-dark(#248a3d,#30d158);--green-soft:light-dark(rgba(52,199,89,.15),rgba(48,209,88,.18));
+ --red:light-dark(#d70015,#ff6961);--red-soft:light-dark(rgba(255,59,48,.12),rgba(255,105,97,.16));
+ --orange:light-dark(#c93400,#ffb340);--onolive:light-dark(#fff,#151a0a);
+ --greek:"Noto Serif","Iowan Old Style","Palatino","Georgia",serif;
+ --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--sys);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+#app{max-width:640px;margin:0 auto;min-height:100%;padding:env(safe-area-inset-top) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:34px;line-height:1.1;margin:18px 0 12px;font-weight:700;letter-spacing:-.4px}
+h2{font-size:22px;margin:22px 0 8px}
+.gr{font-family:var(--greek)}
+.sec{color:var(--sec)}.small{font-size:14px}.foot{font-size:13px;color:var(--sec);margin:8px 4px}
+.cap{font-size:12px;font-weight:600;color:var(--sec);text-transform:uppercase;letter-spacing:.4px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.stack>*+*{margin-top:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.center{text-align:center}
+.seg{display:flex;background:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));border-radius:10px;padding:2px;margin:4px 0 14px}
+.seg button{flex:1;padding:7px 2px;border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap}
+.seg button.on{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.15);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:15px;font-weight:500;padding:8px 13px;border-radius:99px;border:1px solid var(--line);color:var(--sec);min-height:38px}
+.chip.on{background:var(--olive-soft);border-color:var(--olive);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+.stats div{padding:10px 6px;text-align:center}.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:24px;font-family:var(--greek);font-weight:500}.stats span{font-size:12px;color:var(--sec)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;font-weight:600;width:100%}
+.btn.pri{background:var(--olive);color:var(--onolive)}
+.btn.soft{background:var(--olive-soft);color:var(--olive)}
+.btn.red{background:var(--red-soft);color:var(--red)}
+.btn.green{background:var(--green-soft);color:var(--green)}
+.btn:disabled{opacity:.45}
+.btns{display:flex;gap:12px}.btns>*{flex:1}
+.speak{width:40px;height:40px;flex:none;border-radius:50%;background:var(--sea-soft);color:var(--sea);display:inline-grid;place-items:center}
+.speak svg{width:20px;height:20px}
+.opt{display:flex;align-items:center;width:100%;min-height:54px;text-align:left;padding:12px 16px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-size:17px}
+.opt.right{border-color:var(--green);background:var(--green-soft);font-weight:600}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.dim{opacity:.5}
+.opt .ic{margin-left:auto;font-weight:700}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.progress i{display:block;height:100%;background:var(--olive)}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--sec)}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list>*{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;min-height:52px}
+.list>*+*{border-top:1px solid var(--line)}
+.list .chev{color:var(--sec);font-size:22px;line-height:1}
+.badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--olive-soft);white-space:nowrap}
+.badge.full{background:var(--green-soft);color:var(--green)}
+.sechead{font-size:13px;color:var(--sec);text-transform:uppercase;margin:22px 4px 6px}
+.back{color:var(--olive);font-size:17px;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;width:100%}
+input[type=text],input[type=search],input[type=password],select,textarea{width:100%;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+input.big{font-family:var(--greek);font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--sec);font-weight:600;border-top:0}
+.tip{background:var(--sea-soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;margin:6px 0}
+.bub.them{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bub.me{background:var(--olive);color:var(--onolive);margin-left:auto;border-bottom-right-radius:6px}
+.bub .de{font-size:14px;opacity:.75;margin-top:3px}
+.bub .fix{font-size:14px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--orange)}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.letter{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;position:relative}
+.letter.done{border-color:var(--olive);background:var(--olive-soft)}
+.letter b{font-family:var(--greek);font-size:32px;font-weight:400;display:block;line-height:1.1}
+.letter span{font-size:12px;color:var(--sec)}
+.wl{content-visibility:auto;contain-intrinsic-size:auto 56px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:light-dark(rgba(249,249,247,.92),rgba(22,26,31,.92));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+.tabbar button{flex:1;max-width:128px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--sec);min-height:48px;padding-top:2px}
+.tabbar button.on{color:var(--olive)}
+.tabbar svg{width:26px;height:24px}
+.hero{border-radius:22px;background:var(--olive);color:var(--onolive);padding:18px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero .gr{font-size:30px;line-height:1.1}
+.hero p{margin:6px 0 0;opacity:.85;font-size:15px}
+.hero svg{position:absolute;right:-10px;bottom:-14px;width:150px;opacity:.18}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sec);animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes d{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><h1>Ellinika</h1><p class="sec">Lädt …</p></div>
+<nav class="tabbar" id="tabs"></nav>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-vok" viewBox="0 0 28 24"><rect x="4" y="5" width="20" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-gram" viewBox="0 0 28 24"><path d="M7 3h13a2 2 0 0 1 2 2v16H9a2 2 0 0 1-2-2z M7 19a2 2 0 0 1 2-2h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-les" viewBox="0 0 28 24"><path d="M14 6c-3-2-7-2.5-10-2v14c3-.5 7 0 10 2 3-2 7-2.5 10-2V4c-3-.5-7 0-10 2zM14 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-ges" viewBox="0 0 28 24"><path d="M3 4h14v10H9l-4 3v-3H3z M20 8h5v10h-2v3l-4-3h-6v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="i-alp" viewBox="0 0 28 24"><text x="14" y="18" font-size="17" text-anchor="middle" fill="currentColor" font-family="Georgia,serif">αβ</text></symbol>
+ <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-col" viewBox="0 0 100 100"><path d="M20 90h60M25 82h50M30 30h40v52H30zM22 22h56l-6 8H28zM38 30v52M50 30v52M62 30v52" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+</svg>
+<script>const D=/*DATA*/null;</script>
+<script>
+{
+// ---------- Hilfen ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickN = (a, n) => shuffle(a).slice(0, n);
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const CAT = Object.fromEntries(D.cats);
+const W = D.words.map((w, id) => ({ id, gr: w[0], tr: w[1], de: w[2], cat: w[3] }));
+const spk = t => `<button class="speak" data-say="${esc(t)}" aria-label="Vorlesen"><svg><use href="#i-spk"/></svg></button>`;
+
+// ---------- Vorlesen ----------
+let voice = null;
+const pickVoice = () => { try { voice = speechSynthesis.getVoices().find(v => /^el/i.test(v.lang)) || null; } catch {} };
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch {}
+function say(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/…|___/g, ''));
+    u.lang = 'el-GR'; if (voice) u.voice = voice; u.rate = 0.85;
+    speechSynthesis.speak(u);
+  } catch { toast('Vorlesen ist in diesem Browser nicht verfügbar.'); }
+}
+
+// ---------- Speicher: lokal + Konto (db), falls vorhanden ----------
+const KEY = 'ellinika-v1';
+const blank = () => ({ cards: {}, letters: [], streak: 0, lastDay: null, grammarBest: {}, dialogsDone: [], readingBest: {}, name: '', savedAt: 0 });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch {}
+let dbDoc = null, saveTimer = null;
+function persist() {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  clearTimeout(saveTimer);
+  if (dbDoc) saveTimer = setTimeout(() => dbDoc.set(JSON.parse(JSON.stringify(S))).catch(() => {}), 1500);
+}
+(async () => {
+  try {
+    const db = await window.claude?.use?.('db'); const user = await window.claude?.use?.('user');
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const doc = db.doc(`data/users/${id}/ellinika/progress`);
+    const snap = await doc.get();
+    if (snap.exists && (snap.data().savedAt || 0) > S.savedAt) { S = Object.assign(blank(), JSON.parse(JSON.stringify(snap.data()))); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} render(); }
+    dbDoc = doc;
+    if (!snap.exists || (snap.data().savedAt || 0) < S.savedAt) if (S.savedAt) persist();
+  } catch {}
+})();
+function touchStreak() {
+  const t = today(); if (S.lastDay === t) return;
+  S.streak = S.lastDay === addDays(-1) ? S.streak + 1 : 1; S.lastDay = t;
+}
+const INTERVALS = [0, 1, 2, 4, 8, 16];
+function grade(w, ok) {
+  const c = S.cards[w.id] || { b: 0 };
+  c.b = ok ? Math.min(5, c.b + 1) : 1; c.d = addDays(INTERVALS[c.b]);
+  S.cards[w.id] = c; touchStreak(); persist();
+}
+const isDue = w => S.cards[w.id] && S.cards[w.id].d <= today();
+const learned = () => Object.values(S.cards).filter(c => c.b >= 3).length;
+const dueCount = () => W.filter(isDue).length;
+
+// ---------- KI: Claude über claude.ai, sonst eigener OpenAI-Schlüssel ----------
+let sampleFn = null;
+(async () => { try { sampleFn = await window.claude?.use?.('sample'); } catch {} if (route.tab === 'ges' || route.tab === 'les') render(); })();
+const getKey = () => { try { return localStorage.getItem('ellinika-openai') || ''; } catch { return ''; } };
+const aiAvailable = () => !!sampleFn || !!getKey();
+async function ask(system, msgs, onText) {
+  if (sampleFn) {
+    const input = msgs.map((m, i) => ({ role: m.role, content: i === 0 ? system + '\n\n---\n\n' + m.content : m.content }));
+    const r = await sampleFn(input, { cache: false, onText: onText ? ({ text }) => onText(text) : undefined });
+    return r.text;
+  }
+  const key = getKey(); if (!key) throw new Error('Keine KI verfügbar.');
+  const res = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    body: JSON.stringify({ model: (localStorage.getItem('ellinika-model') || 'gpt-6.3-astra'), messages: [{ role: 'system', content: system }, ...msgs] }) });
+  const j = await res.json(); if (!res.ok) throw new Error(j.error?.message || 'Fehler ' + res.status);
+  return j.choices[0].message.content;
+}
+const aiError = e => e?.code === 'not_granted' ? 'Du hast den Zugriff auf Claude nicht erlaubt.' : e?.code === 'rate_limited' ? 'Gerade zu viele Anfragen. Warte kurz und versuch es noch einmal.' : (e?.message || 'Unbekannter Fehler');
+
+// ---------- Zustand ----------
+let route = { tab: 'vok', mode: 'karten', view: null, id: null };
+let cat = null;           // Kategorie-Filter
+let V = {};               // Zustand der aktuellen Übung
+const TABS = [['vok', 'Vokabeln', 'i-vok'], ['gram', 'Grammatik', 'i-gram'], ['les', 'Lesen', 'i-les'], ['ges', 'Gespräche', 'i-ges'], ['alp', 'Alphabet', 'i-alp']];
+const HASH = { vok: 'vokabeln', gram: 'grammatik', les: 'lesen', ges: 'gespraeche', alp: 'alphabet' };
+function go(r) { route = Object.assign({ view: null, id: null }, route, r); V = {}; render(); window.scrollTo(0, 0); }
+function readHash() { const h = location.hash.slice(1); const t = Object.keys(HASH).find(k => HASH[k] === h); if (t && t !== route.tab) go({ tab: t, view: null }); }
+addEventListener('hashchange', readHash);
+
+// ---------- Rendering ----------
+function render() {
+  $('#tabs').innerHTML = TABS.map(([k, t, i]) => `<button data-tab="${k}" class="${route.tab === k ? 'on' : ''}" aria-label="${t}"><svg><use href="#${i}"/></svg>${t}</button>`).join('');
+  const views = { vok: vokab, gram: grammar, les: reading, ges: talk, alp: alphabet };
+  $('#app').innerHTML = views[route.tab]();
+  after?.(); after = null;
+}
+let after = null;
+const chips = () => `<div class="chips"><button class="chip ${cat ? '' : 'on'}" data-cat="">Alle</button>${D.cats.map(([k, t]) => `<button class="chip ${cat === k ? 'on' : ''}" data-cat="${k}">${esc(t)}</button>`).join('')}</div>`;
+const pool = () => W.filter(w => !cat || w.cat === cat);
+
+// ---------- Vokabeln ----------
+function vokab() {
+  const modes = [['karten', 'Karten'], ['quiz', 'Quiz'], ['luecke', 'Lückentext'], ['liste', 'Wortliste']];
+  const head = `<h1>Vokabeln</h1>
+   <div class="stats"><div><b>${learned()}</b><span>gelernt von ${W.length}</span></div><div><b>${dueCount()}</b><span>fällig</span></div><div><b>${S.streak}</b><span>Tage Serie</span></div></div>
+   <div class="seg">${modes.map(([k, t]) => `<button data-mode="${k}" class="${route.mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  return head + ({ karten: cards, quiz, luecke: cloze, liste: wordlist })[route.mode]();
+}
+function cards() {
+  if (!V.queue) {
+    const p = pool(); const due = shuffle(p.filter(isDue)); const fresh = p.filter(w => !S.cards[w.id]);
+    V.queue = due.concat(fresh.slice(0, Math.max(0, 15 - due.length))).slice(0, 20); V.i = 0; V.flip = false; V.ok = 0;
+  }
+  if (!V.queue.length) return chips() + `<div class="panel center"><p class="gr" style="font-size:28px;margin:6px">Μπράβο!</p><p class="sec">In dieser Kategorie ist gerade nichts fällig und alle Wörter sind schon begonnen.</p></div>`;
+  if (V.i >= V.queue.length) return chips() + `<div class="panel center stack"><div class="cap">Runde geschafft</div><div class="gr" style="font-size:48px">${V.ok} / ${V.queue.length}</div><p>gewusst. Die Wörter kommen nach dem Leitner-System wieder, wenn sie fällig sind.</p><button class="btn pri" data-act="restart">Neue Runde</button></div>`;
+  const w = V.queue[V.i];
+  return chips() + `<div class="meta"><span class="cap">Karte ${V.i + 1} von ${V.queue.length}</span><span>${S.cards[w.id] ? 'Fach ' + S.cards[w.id].b : 'neu'}</span></div>
+   <div class="progress" style="margin:6px 0 12px"><i style="width:${V.i / V.queue.length * 100}%"></i></div>
+   <button class="card" data-act="flip"><div class="cap">${esc(CAT[w.cat])}</div><div class="gr" style="font-size:36px;line-height:1.15">${esc(w.gr)}</div>
+   ${V.flip ? `<div class="sec" style="font-style:italic">${esc(w.tr)}</div><div style="font-size:22px;font-weight:600">${esc(w.de)}</div>` : `<div class="sec small">Tippen zum Umdrehen</div>`}</button>
+   <div class="row" style="justify-content:center;margin:12px 0">${spk(w.gr)}</div>
+   ${V.flip ? `<div class="btns"><button class="btn red" data-act="grade" data-ok="0">Nochmal</button><button class="btn green" data-act="grade" data-ok="1">Gewusst</button></div>` : `<button class="btn soft" data-act="flip">Umdrehen</button>`}`;
+}
+function quiz() {
+  if (!V.type) V.type = 'grde';
+  const types = `<div class="seg" style="margin-top:0">${[['grde', 'GR → DE'], ['degr', 'DE → GR'], ['abc', 'Buchstaben']].map(([k, t]) => `<button data-qt="${k}" class="${V.type === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  if (!V.items) {
+    if (V.type === 'abc') {
+      V.items = pickN(D.letters, 10).map(l => ({ q: l[0] + ' ' + l[1].split('/')[0], say: l[2], a: l[3], opts: shuffle([l[3], ...pickN(D.letters.filter(x => x[3] !== l[3]), 3).map(x => x[3])]), greekQ: true }));
+    } else {
+      const p = pool(); const src = p.length >= 4 ? p : W; const gr = V.type === 'grde';
+      V.items = pickN(src, 10).map(w => {
+        const a = gr ? w.de : w.gr; const same = src.filter(x => (gr ? x.de : x.gr) !== a);
+        return { w, q: gr ? w.gr : w.de, say: w.gr, a, opts: shuffle([a, ...pickN(same, 3).map(x => gr ? x.de : x.gr)]), greekQ: gr, greekA: !gr };
+      });
+    }
+    V.i = 0; V.score = 0; V.picked = null;
+  }
+  const head = (V.type === 'abc' ? '' : chips()) + types;
+  if (V.i >= V.items.length) return head + result(V.score, V.items.length, 'Quiz');
+  const it = V.items[V.i];
+  return head + `<div class="meta"><span class="cap">Frage ${V.i + 1} von ${V.items.length}</span><span>${V.score} richtig</span></div>
+   <div class="progress" style="margin:6px 0 12px"><i style="width:${V.i / V.items.length * 100}%"></i></div>
+   <div class="panel center stack"><div class="${it.greekQ ? 'gr' : ''}" style="font-size:${it.greekQ ? 34 : 24}px;font-weight:${it.greekQ ? 400 : 600}">${esc(it.q)}</div>${it.greekQ || V.picked ? `<div>${spk(it.say)}</div>` : ''}</div>
+   <div class="stack" style="margin-top:14px">${it.opts.map((o, k) => `<button class="opt ${it.greekA ? 'gr' : ''} ${optState(o, it.a)}" data-act="pick" data-k="${k}">${esc(o)}${V.picked && o === it.a ? '<span class="ic">✓</span>' : V.picked === o ? '<span class="ic">✕</span>' : ''}</button>`).join('')}</div>
+   ${V.picked ? `<button class="btn pri" style="margin-top:14px" data-act="next">${V.i + 1 < V.items.length ? 'Weiter' : 'Ergebnis'}</button>` : ''}`;
+}
+const optState = (o, a) => !V.picked ? '' : o === a ? 'right' : o === V.picked ? 'wrong' : 'dim';
+function result(score, total, what, extra = '') {
+  const msg = score === total ? 'Τέλεια! Alles richtig.' : score * 2 >= total ? 'Πολύ καλά! Weiter so.' : 'Σιγά σιγά – übung macht den Meister.';
+  return `<div class="panel center stack"><div class="cap">${esc(what)}</div><div class="gr" style="font-size:52px;line-height:1">${score} / ${total}</div><p style="font-weight:600">${msg}</p>${extra}<button class="btn pri" data-act="restart">Nochmal</button></div>`;
+}
+
+// Lückentext
+const MINOR = new Set('ο η το οι τα τον την τη της του των τους τις στο στη στην στον στα σε σ να θα και κι με για δεν μην μου σου μας σας ή ένα μια μία πιο πολύ'.split(' '));
+const PUNCT = /^[,.;!?…·'’()«»]+|[,.;!?…·'’()«»]+$/g;
+const greekCount = s => (s.match(/[\u0370-\u03FF\u1F00-\u1FFF]/g) || []).length;
+function makeCloze(w) {
+  const tokens = w.gr.split(' ').filter(Boolean);
+  const cand = tokens.map((t, i) => ({ i, core: t.replace(PUNCT, '') })).filter(c => greekCount(c.core) >= 2);
+  if (!cand.length) return null;
+  const content = cand.filter(c => !MINOR.has(c.core.toLowerCase()));
+  const p = content.length ? content : (tokens.length === 1 ? cand : []);
+  if (!p.length) return null;
+  const longest = Math.max(...p.map(c => c.core.length));
+  const opts = p.filter(c => c.core.length >= Math.min(longest, 4)); const pick = opts[Math.floor(Math.random() * opts.length)];
+  const tok = tokens[pick.i]; const at = tok.indexOf(pick.core);
+  const head = tokens.slice(0, pick.i).join(' '), tail = tokens.slice(pick.i + 1).join(' ');
+  return { w, before: (head ? head + ' ' : '') + tok.slice(0, at), answer: pick.core, after: tok.slice(at + pick.core.length) + (tail ? ' ' + tail : '') };
+}
+const norm = s => s.trim().toLowerCase().replace(/ς/g, 'σ').replace(/[;?.!,]/g, '');
+const bare = s => norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function checkCloze(input, answer) { if (norm(input) === norm(answer)) return 'right'; if (bare(input) === bare(answer)) return 'accent'; return 'wrong'; }
+function cloze() {
+  if (!V.items) {
+    const p = pool(); const seen = shuffle(p.filter(w => S.cards[w.id])); const rest = shuffle(p.filter(w => !S.cards[w.id]));
+    V.items = []; for (const w of seen.concat(rest)) { const c = makeCloze(w); if (c) V.items.push(c); if (V.items.length === 10) break; }
+    V.i = 0; V.score = 0; V.res = null; V.hint = 0; V.input = '';
+  }
+  if (!V.items.length) return chips() + `<div class="panel center sec">Keine passenden Wörter in dieser Kategorie.</div>`;
+  if (V.i >= V.items.length) return chips() + result(V.score, V.items.length, 'Lückentext');
+  const c = V.items[V.i];
+  const gap = V.res ? `<b style="color:${V.res === 'wrong' ? 'var(--red)' : V.res === 'accent' ? 'var(--orange)' : 'var(--green)'}">${esc(c.answer)}</b>` : `<span style="color:var(--olive)">${'＿'.repeat(3)}</span>`;
+  const fb = { right: '✓ Richtig!', accent: '◐ Fast richtig. Achte auf den Akzent: ' + c.answer, wrong: '✕ Richtig wäre: ' + c.answer, shown: 'Lösung: ' + c.answer }[V.res] || '';
+  after = () => { const f = $('#clz'); if (f && !V.res) { f.value = V.input; f.focus({ preventScroll: true }); } };
+  return chips() + `<div class="meta"><span class="cap">Lücke ${V.i + 1} von ${V.items.length}</span><span>${V.score} richtig</span></div>
+   <div class="progress" style="margin:6px 0 12px"><i style="width:${V.i / V.items.length * 100}%"></i></div>
+   <div class="panel center stack"><div style="font-size:20px;font-weight:600">${esc(c.w.de)}</div><div class="cap">${esc(CAT[c.w.cat])}</div>
+    <div class="gr" style="font-size:27px;border-top:1px solid var(--line);padding-top:12px">${esc(c.before)}${gap}${esc(c.after)}</div>
+    ${V.res ? `<div class="row" style="justify-content:center"><i class="sec">${esc(c.w.tr)}</i>${spk(c.w.gr)}</div>` : ''}
+    ${V.hint && !V.res ? `<div class="sec small">Tipp: beginnt mit „${esc(c.answer[0])}“, ${c.answer.length} Buchstaben</div>` : ''}</div>
+   ${V.res ? `<p class="center" style="font-weight:600;color:${V.res === 'right' ? 'var(--green)' : V.res === 'accent' ? 'var(--orange)' : 'var(--red)'}">${esc(fb)}</p><button class="btn pri" data-act="next">${V.i + 1 < V.items.length ? 'Weiter' : 'Ergebnis'}</button>`
+   : `<form id="clzf" class="stack" style="margin-top:14px"><input id="clz" class="big" type="text" lang="el" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Fehlendes Wort eingeben">
+      <div class="btns"><button type="button" class="btn soft" data-act="hint">${V.hint ? 'Auflösen' : 'Tipp'}</button><button class="btn pri" type="submit">Prüfen</button></div></form>`}
+   <p class="foot">Tipp: Füge unter Einstellungen → Allgemein → Tastatur → Tastaturen die griechische Tastatur hinzu und wechsle mit der Weltkugel-Taste. Akzente bekommst du mit der Taste ΄ vor dem Vokal.</p>`;
+}
+function wordlist() {
+  const q = (V.q || '').trim().toLowerCase(); const qb = bare(q);
+  const list = pool().filter(w => !q || w.de.toLowerCase().includes(q) || bare(w.gr).includes(qb) || w.tr.toLowerCase().includes(q));
+  after = () => { const f = $('#wq'); if (f && V.focus) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } };
+  return chips() + `<input id="wq" type="search" placeholder="Suchen (Deutsch, Griechisch, Umschrift)" value="${esc(V.q || '')}" style="margin-bottom:12px">
+   <div class="sec small" style="margin:0 4px 6px">${list.length} Wörter</div>
+   <div class="list">${list.slice(0, 400).map(w => `<div class="wl"><div class="sp"><div class="gr" style="font-size:19px">${esc(w.gr)}</div><div class="small sec">${esc(w.tr)} · ${esc(w.de)}</div></div>${S.cards[w.id] ? `<span class="badge">${S.cards[w.id].b}</span>` : ''}${spk(w.gr)}</div>`).join('')}</div>
+   ${list.length > 400 ? `<p class="foot">Die ersten 400 von ${list.length}. Suche oder wähle eine Kategorie, um weitere zu sehen.</p>` : ''}`;
+}
+
+// ---------- Grammatik ----------
+function grammar() {
+  if (route.view === 'lesson') return lesson(D.lessons.find(l => l.id === route.id));
+  return `<h1>Grammatik</h1><div class="hero"><div class="gr">Γραμματική</div><p>${D.lessons.length} kurze Lektionen mit Tabellen und Übungen.</p><svg><use href="#i-col"/></svg></div>
+   <div class="list">${D.lessons.map(l => { const b = S.grammarBest[l.id]; return `<button data-open="lesson" data-id="${l.id}"><div class="sp"><div style="font-weight:600">${esc(l.title)}</div><div class="small sec">${esc(l.sub)}</div></div>${b != null ? `<span class="badge ${b === l.ex.length ? 'full' : ''}">${b}/${l.ex.length}</span>` : ''}<span class="chev">›</span></button>`; }).join('')}</div>`;
+}
+function lesson(l) {
+  if (!V.items) { V.items = shuffle(l.ex).map(e => ({ ...e, opts: shuffle([e.a, ...e.w]) })); V.i = 0; V.score = 0; V.picked = null; V.on = false; }
+  let ex = '';
+  if (V.on) {
+    if (V.i >= V.items.length) ex = result(V.score, V.items.length, 'Übung');
+    else { const e = V.items[V.i]; const shown = V.picked ? e.s.replace('___', e.a) : e.s.replace('___', '＿＿');
+      ex = `<div class="meta"><span class="cap">Aufgabe ${V.i + 1} von ${V.items.length}</span><span>${V.score} richtig</span></div><div class="progress" style="margin:6px 0 12px"><i style="width:${V.i / V.items.length * 100}%"></i></div>
+       <div class="panel center stack"><div class="gr" style="font-size:26px">${esc(shown)}</div><div class="sec">${esc(e.de)}</div>${V.picked ? spk(e.s.replace('___', e.a)) : ''}</div>
+       <div class="stack" style="margin-top:14px">${e.opts.map((o, k) => `<button class="opt gr ${optState(o, e.a)}" data-act="pick" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+       ${V.picked ? `<button class="btn pri" style="margin-top:14px" data-act="next">${V.i + 1 < V.items.length ? 'Weiter' : 'Ergebnis'}</button>` : ''}`; }
+  }
+  return `<button class="back" data-back>‹ Grammatik</button><h1 style="font-size:28px">${esc(l.title)}</h1><p class="sec" style="margin-top:-6px">${esc(l.sub)}</p>
+   <p>${esc(l.intro)}</p>
+   ${l.tables.map(t => `<div class="panel" style="padding:12px 6px;margin-bottom:12px"><div class="cap" style="padding:0 10px 6px">${esc(t.title)}</div><table>${t.rows.map((r, i) => `<tr>${r.map((c, j) => (i === 0 && !t.rows[0][0] ? `<th>${esc(c)}</th>` : `<td class="${/[\u0370-\u03FF\u1F00-\u1FFF]/.test(c) ? 'gr' : ''}">${esc(c)}</td>`)).join('')}</tr>`).join('')}</table></div>`).join('')}
+   ${l.tip ? `<div class="tip">💡 ${esc(l.tip)}</div>` : ''}
+   <h2>Übung</h2>${V.on ? ex : `<button class="btn pri" data-act="start">${l.ex.length} Aufgaben starten</button>`}`;
+}
+
+// ---------- Lesen ----------
+const LEVELS = ['A1 – Anfänger', 'A2 – Grundkenntnisse', 'B1 – Mittelstufe'];
+const RTOPICS = ['Urlaub am Meer', 'Im Restaurant', 'Unterwegs in einer griechischen Stadt', 'Familie und Freunde', 'Alltag', 'Griechische Kultur und Feste', 'Überrasch mich'];
+let generated = [];
+const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+function reading() {
+  if (route.view === 'text') return readText([...generated, ...D.readings].find(t => t.id === route.id));
+  const row = t => { const b = S.readingBest[t.id]; return `<button data-open="text" data-id="${esc(t.id)}"><div class="sp"><div class="gr" style="font-size:20px">${esc(t.title)}</div><div class="small sec">${esc(t.sub)}</div></div>${b != null ? `<span class="badge ${b === t.q.length ? 'full' : ''}">${b}/${t.q.length}</span>` : ''}<span class="chev">›</span></button>`; };
+  const lv = pref('readingLevel', LEVELS[0]), tp = pref('readingTopic', RTOPICS[0]);
+  return `<h1>Lesen</h1><p class="sec" style="margin-top:-6px">Lies einen Text und beantworte Fragen, um zu prüfen, ob du ihn verstanden hast.</p>
+   <div class="sechead">Neuer Text von Eleni</div>
+   ${aiAvailable() ? `<div class="panel stack"><select id="rlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
+     <select id="rtp">${RTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
+     <button class="btn pri" data-act="gen" ${V.loading ? 'disabled' : ''}>${V.loading ? 'Eleni schreibt <span class="dots"><i></i><i></i><i></i></span>' : '✦ Neuen Text erstellen'}</button>
+     ${V.err ? `<p class="small" style="color:var(--red);margin:0">${esc(V.err)}</p>` : ''}</div><p class="foot">Die KI schreibt einen neuen Text mit 5 Verständnisfragen. KI-Texte können kleine Fehler enthalten und bleiben nur bis zum Neuladen.</p>`
+   : `<div class="panel sec small">Neue Texte von der KI gibt es, wenn die App in Claude geöffnet ist oder du unter Gespräche einen OpenAI-Schlüssel hinterlegst.</div>`}
+   ${generated.length ? `<div class="sechead">Deine neuen Texte</div><div class="list">${generated.map(row).join('')}</div>` : ''}
+   ${['A1', 'A2', 'B1'].map(l => `<div class="sechead">Niveau ${l}</div><div class="list">${D.readings.filter(t => t.level === l).map(row).join('')}</div>`).join('')}`;
+}
+async function genText() {
+  const level = $('#rlv').value, topic = $('#rtp').value; setPref('readingLevel', level); setPref('readingTopic', topic);
+  V.loading = true; V.err = null; render();
+  const length = level.startsWith('A1') ? '50 bis 80 Wörter, kurze Sätze, nur Präsens' : level.startsWith('A2') ? '80 bis 120 Wörter, auch Vergangenheit' : '120 bis 170 Wörter';
+  const system = `Du schreibst Lesetexte für Deutschsprachige, die Neugriechisch lernen, und prüfst mit Fragen, ob sie den Text verstanden haben.
+Niveau: ${level}. Thema: ${topic}. Länge: ${length}.
+Antworte ausschließlich mit einem einzigen JSON-Objekt, ohne Markdown und ohne Text davor oder danach, in genau dieser Form:
+{"title": "griechischer Titel", "subtitle": "deutscher Titel", "text": "der griechische Text", "translation": "die deutsche Übersetzung", "questions": [{"question": "Frage auf Deutsch", "options": ["richtige Antwort", "falsche Antwort", "falsche Antwort"]}]}
+Regeln:
+- Natürliches, korrektes Neugriechisch mit allen Akzenten, passend zum Niveau. Eine kleine Geschichte, ein Dialog, eine Nachricht oder eine Beschreibung.
+- Genau 5 Fragen auf Deutsch, jede mit genau 3 Antworten auf Deutsch. Die erste Antwort ist immer die richtige.
+- Jede Frage lässt sich nur mit dem Text beantworten. Die falschen Antworten sind plausibel, aber laut Text eindeutig falsch.
+- Verwende innerhalb der Texte keine doppelten Anführungszeichen, sondern «so».`;
+  try {
+    const reply = await ask(system, [{ role: 'user', content: 'Schreib bitte einen neuen Lesetext mit Verständnisfragen.' }]);
+    const j = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1));
+    const qs = (j.questions || []).filter(q => q && typeof q.question === 'string' && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ q: q.question, o: q.options.map(String) }));
+    if (!j.text || qs.length < 3) throw new Error('Die KI hat keinen brauchbaren Text geliefert. Versuch es bitte noch einmal.');
+    const t = { id: 'ki-' + Date.now(), level: level.slice(0, 2), title: String(j.title || topic), sub: String(j.subtitle || topic), gr: String(j.text), de: String(j.translation || ''), q: qs, generated: true };
+    generated.unshift(t); go({ view: 'text', id: t.id });
+  } catch (e) { V.loading = false; V.err = e instanceof SyntaxError ? 'Die KI hat keinen brauchbaren Text geliefert. Versuch es bitte noch einmal.' : aiError(e); render(); }
+}
+function readText(t) {
+  if (!t) { route.view = null; return reading(); }
+  let q = '';
+  if (V.on) {
+    if (V.i >= t.q.length) {
+      const s = V.score, n = t.q.length;
+      q = `<div class="panel center stack" id="quiz"><div class="cap">Textverständnis</div><div class="gr" style="font-size:52px;line-height:1">${s} / ${n}</div>
+       <p style="font-weight:600">${s === n ? 'Τέλεια! Du hast alles verstanden.' : s * 2 >= n ? 'Πολύ καλά! Lies die Übersetzung für die Stellen, die unklar waren.' : 'Σιγά σιγά – lies den Text mit Übersetzung und versuch es noch einmal.'}</p>
+       <div class="btns"><button class="btn soft" data-act="reread">Text nochmal lesen</button><button class="btn pri" data-act="start">Nochmal versuchen</button></div></div>`;
+    } else {
+      const it = t.q[V.i], opts = V.opts[V.i];
+      q = `<div id="quiz"><div class="meta"><span class="cap">Frage ${V.i + 1} von ${t.q.length}</span><span>${V.score} richtig</span></div><div class="progress" style="margin:6px 0 12px"><i style="width:${V.i / t.q.length * 100}%"></i></div>
+       <div class="panel center" style="font-weight:600">${esc(it.q)}</div>
+       <div class="stack" style="margin-top:12px">${opts.map((o, k) => `<button class="opt ${optState(o, it.o[0])}" data-act="pick" data-k="${k}">${esc(o)}${V.picked && o === it.o[0] ? '<span class="ic">✓</span>' : V.picked === o ? '<span class="ic">✕</span>' : ''}</button>`).join('')}</div>
+       ${V.picked ? `<button class="btn pri" style="margin-top:14px" data-act="next">${V.i + 1 < t.q.length ? 'Weiter' : 'Ergebnis ansehen'}</button>` : ''}</div>`;
+    }
+  }
+  return `<button class="back" data-back>‹ Lesen</button>
+   <div class="row" style="margin-top:6px"><span class="badge">${esc(t.level)}</span>${t.generated ? '<span class="small sec">✦ KI-Text</span>' : ''}<span class="sp"></span>${spk(t.gr)}</div>
+   <h1 class="gr" style="font-weight:400;font-size:30px;margin-bottom:2px">${esc(t.title)}</h1><p class="sec" style="margin-top:0">${esc(t.sub)}</p>
+   <div class="panel gr" style="font-size:20px;line-height:1.6;white-space:pre-line">${esc(t.gr)}</div>
+   <details ${V.tr ? 'open' : ''} style="margin:14px 2px"><summary style="color:var(--olive);font-weight:500;min-height:32px">Deutsche Übersetzung</summary><p class="sec" style="white-space:pre-line">${esc(t.de)}</p></details>
+   ${V.on ? q : `<button class="btn pri" data-act="start">${t.q.length} Verständnisfragen beantworten</button><p class="foot">Lies den Text zuerst ohne Übersetzung. Du kannst ihn dir auch vorlesen lassen. Während der Fragen bleibt er oben sichtbar.</p>`}`;
+}
+
+// ---------- Gespräche ----------
+const TTOPICS = ['Sich vorstellen', 'Im Café bestellen', 'Urlaub in Griechenland', 'Familie und Freunde', 'Mein Alltag', 'Freies Thema'];
+let chat = null;
+function talk() {
+  if (route.view === 'dialog') return dialog(D.dialogs.find(d => d.id === route.id));
+  if (route.view === 'chat') return chatView();
+  if (route.view === 'settings') return settings();
+  const lv = pref('tutorLevel', LEVELS[0]), tp = pref('tutorTopic', TTOPICS[0]);
+  return `<div class="row"><h1 class="sp">Gespräche</h1><button class="back" data-open="settings" aria-label="Einstellungen" style="font-size:15px">Einstellungen</button></div>
+   <div class="hero"><div class="gr">Μιλάμε ελληνικά!</div><p>Sprich frei mit Eleni oder übe feste Alltagsdialoge.</p><svg><use href="#i-ges"/></svg></div>
+   <div class="sechead">Freies Gespräch mit Eleni (KI)</div>
+   ${aiAvailable() ? `<div class="panel stack"><select id="tlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
+     <select id="ttp">${TTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
+     <button class="btn pri" data-act="chat">Gespräch beginnen</button></div>
+     <p class="foot">Eleni antwortet auf Griechisch, übersetzt ins Deutsche und korrigiert deine Fehler. ${sampleFn ? 'Läuft über Claude, kein Schlüssel nötig.' : 'Läuft über deinen OpenAI-Schlüssel.'}</p>`
+   : `<div class="panel sec small">Das freie Gespräch braucht eine KI. Öffne die App in Claude, dann läuft Eleni ohne weiteren Schlüssel. Wenn du die Datei selbst hostest, kannst du unter Einstellungen einen OpenAI-Schlüssel hinterlegen.</div>`}
+   <div class="sechead">Übungsdialoge (offline)</div>
+   <div class="list">${D.dialogs.map(d => `<button data-open="dialog" data-id="${d.id}"><div class="sp"><div style="font-weight:600">${esc(d.title)}</div><div class="small sec">${esc(d.setting)}</div></div>${S.dialogsDone.includes(d.id) ? '<span class="badge full">✓</span>' : ''}<span class="chev">›</span></button>`).join('')}</div>`;
+}
+function dialog(d) {
+  if (!V.steps) { V.steps = d.steps.map(s => shuffle([s.c, ...s.w])); V.i = 0; V.wrong = null; V.err = 0; }
+  const past = d.steps.slice(0, V.i).map(s => bub('them', s.p[0], s.p[1]) + bub('me', s.c[0], s.c[1])).join('');
+  let cur = '';
+  if (V.i < d.steps.length) {
+    const s = d.steps[V.i];
+    cur = bub('them', s.p[0], s.p[1], true) + `<div class="cap" style="margin:16px 4px 8px">Deine Antwort</div><div class="stack">${V.steps[V.i].map((o, k) => `<button class="opt ${V.wrong === k ? 'wrong shake' : ''}" data-act="dpick" data-k="${k}" style="flex-direction:column;align-items:flex-start"><span class="gr" style="font-size:19px">${esc(o[0])}</span><span class="small sec">${esc(o[1])}</span></button>`).join('')}</div>`;
+  } else cur = `<div class="panel center stack" style="margin-top:14px"><div class="gr" style="font-size:30px">Μπράβο!</div><p>Dialog geschafft${V.err ? `, mit ${V.err} Fehlversuch${V.err > 1 ? 'en' : ''}` : ' ohne Fehler'}.</p><button class="btn pri" data-act="restart">Nochmal üben</button></div>`;
+  return `<button class="back" data-back>‹ Gespräche</button><h1 style="font-size:28px">${esc(d.title)}</h1><p class="sec" style="margin-top:-6px">${esc(d.setting)} · ${esc(d.partner)}</p>${past}${cur}`;
+}
+const bub = (who, gr, de, speakBtn) => `<div class="bub ${who}"><div class="row" style="align-items:flex-start"><div class="sp gr" style="font-size:18px">${esc(gr)}</div>${speakBtn ? spk(gr) : ''}</div><div class="de">${esc(de)}</div></div>`;
+function systemPrompt(level, topic) {
+  return `Du bist Eleni, eine freundliche Griechischlehrerin aus Thessaloniki. Du führst mit einer deutschsprachigen Person ein Gespräch auf Neugriechisch, damit sie Sprechen und Schreiben übt.
+Niveau der Person: ${level}. Thema des Gesprächs: ${topic}.
+${S.name ? `Die Person heißt ${S.name}. Sprich sie mit Vornamen und mit du an.` : ''}
+
+So antwortest du:
+- Schreib auf Griechisch, kurz (ein bis drei Sätze), und ende meist mit einer Frage, damit das Gespräch weitergeht.
+- Passe Wortschatz und Grammatik an das Niveau an. Bei A1 nur sehr einfache Sätze im Präsens.
+- Darunter eine eigene Zeile, die mit „DE:“ beginnt, mit der deutschen Übersetzung deiner Antwort.
+- Enthält die letzte Nachricht der Person Fehler, füge eine Zeile hinzu, die mit „Korrektur:“ beginnt: die korrigierte griechische Fassung und eine sehr kurze Erklärung auf Deutsch. Ohne Fehler lässt du diese Zeile weg. Fehlende Akzente erwähnst du nur nebenbei.
+- Schreibt die Person auf Deutsch, zeig ihr in der Korrektur-Zeile, wie man das auf Griechisch sagt, und mach dann auf Griechisch weiter.
+- Verwende kein Markdown, keine Aufzählungen und keine Emojis.`;
+}
+function parseTutor(text) {
+  const lines = text.split('\n'); let gr = [], de = [], fix = [], mode = 'gr';
+  for (const l of lines) { const t = l.trim(); if (!t) continue;
+    if (/^DE:/i.test(t)) { mode = 'de'; de.push(t.slice(3).trim()); } else if (/^Korrektur:/i.test(t)) { mode = 'fix'; fix.push(t.slice(10).trim()); }
+    else ({ gr, de, fix })[mode].push(t); }
+  return { gr: gr.join(' '), de: de.join(' '), fix: fix.join(' ') };
+}
+function chatView() {
+  const msgs = chat.msgs.filter(m => !m.hidden).map(m => {
+    if (m.role === 'user') return `<div class="bub me">${esc(m.content)}</div>`;
+    const p = parseTutor(m.content);
+    return `<div class="bub them"><div class="row" style="align-items:flex-start"><div class="sp gr" style="font-size:18px">${esc(p.gr)}</div>${p.gr ? spk(p.gr) : ''}</div>${p.de ? `<div class="de">${esc(p.de)}</div>` : ''}${p.fix ? `<div class="fix">Korrektur: ${esc(p.fix)}</div>` : ''}</div>`;
+  }).join('');
+  after = () => { const f = $('#cin'); if (f) f.value = chat.draft || ''; window.scrollTo(0, document.body.scrollHeight); };
+  return `<button class="back" data-back>‹ Gespräche</button><h1 style="font-size:26px">Eleni · ${esc(chat.topic)}</h1>
+   <div id="msgs">${msgs}${chat.busy ? `<div class="bub them" id="live">${chat.live ? esc(chat.live) : '<span class="dots"><i></i><i></i><i></i></span>'}</div>` : ''}</div>
+   ${chat.err ? `<p class="small" style="color:var(--red)">${esc(chat.err)}</p>` : ''}
+   <form id="chatf" class="row" style="margin-top:12px;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0">
+    <input id="cin" type="text" lang="el" autocomplete="off" placeholder="Auf Griechisch antworten …" ${chat.busy ? 'disabled' : ''}><button class="btn pri" style="width:auto" ${chat.busy ? 'disabled' : ''}>Senden</button></form>
+   <p class="foot">Du kannst auch auf Deutsch schreiben, Eleni zeigt dir dann, wie man es auf Griechisch sagt.</p>`;
+}
+async function chatSend(text) {
+  if (text) chat.msgs.push({ role: 'user', content: text });
+  chat.busy = true; chat.err = null; chat.live = ''; chat.draft = ''; render();
+  try {
+    const reply = await ask(systemPrompt(chat.level, chat.topic), chat.msgs.map(m => ({ role: m.role, content: m.content })), t => { chat.live = t; const el = $('#live'); if (el) el.textContent = t; });
+    chat.msgs.push({ role: 'assistant', content: reply }); touchStreak(); persist();
+  } catch (e) { chat.err = aiError(e); if (text) { chat.msgs.pop(); chat.draft = text; } }
+  chat.busy = false; if (route.view === 'chat') render();
+}
+function settings() {
+  return `<button class="back" data-back>‹ Gespräche</button><h1>Einstellungen</h1>
+   <div class="sechead">Profil</div><div class="panel"><label class="small sec" for="sname">Dein Vorname (Eleni spricht dich damit an)</label><input id="sname" type="text" value="${esc(S.name)}" placeholder="Vorname" style="margin-top:6px"></div>
+   <div class="sechead">KI für Gespräche und neue Lesetexte</div>
+   <div class="panel stack small">${sampleFn ? '<p style="margin:0">✓ Die App läuft in Claude. Eleni nutzt Claude, ein Schlüssel ist nicht nötig.</p>' : `<p style="margin:0">Außerhalb von Claude kannst du einen OpenAI-API-Schlüssel hinterlegen. Er bleibt nur in diesem Browser gespeichert.</p>
+    <input id="skey" type="password" autocomplete="off" placeholder="OpenAI-Schlüssel (sk-…)" value="${getKey() ? '••••••••' : ''}">
+    <div class="btns"><button class="btn soft" data-act="savekey">Speichern</button><button class="btn red" data-act="delkey">Entfernen</button></div>`}</div>
+   <div class="sechead">Lernfortschritt</div>
+   <div class="panel small sec">${learned()} Wörter gelernt, ${Object.keys(S.cards).length} begonnen, Serie ${S.streak} Tage. ${dbDoc ? 'Wird mit deinem Claude-Konto gespeichert und auf allen Geräten abgeglichen.' : 'Wird in diesem Browser gespeichert.'}</div>
+   <button class="btn red" style="margin-top:14px" data-act="reset">${V.confirm ? 'Wirklich alles löschen? Nochmal tippen' : 'Fortschritt zurücksetzen'}</button>`;
+}
+
+// ---------- Alphabet ----------
+function alphabet() {
+  const done = new Set(S.letters);
+  return `<h1>Alphabet</h1><p class="sec" style="margin-top:-6px">Tippe auf einen Buchstaben, um ihn zu hören. Halte gelernte Buchstaben mit dem Haken fest: ${done.size} von ${D.letters.length}.</p>
+   <div class="letters">${D.letters.map((l, i) => `<div class="letter ${done.has(i) ? 'done' : ''}"><button data-say="${esc(l[2])}" style="width:100%"><b>${esc(l[0])} ${esc(l[1])}</b><span class="gr" style="font-size:15px;color:var(--ink)">${esc(l[2])}</span><br><span>${esc(l[4])}</span></button>
+     <button data-letter="${i}" style="position:absolute;top:4px;right:4px;width:32px;height:32px;color:${done.has(i) ? 'var(--olive)' : 'var(--sec)'}" aria-label="gelernt">${done.has(i) ? '●' : '○'}</button></div>`).join('')}</div>
+   <h2>Buchstabenverbindungen</h2><div class="list">${D.combos.map(c => `<button data-say="${esc(c[0])}"><b class="gr" style="font-size:22px;font-weight:400;width:56px">${esc(c[0])}</b><div class="sp"><div>${esc(c[1])}</div><div class="small sec">${esc(c[2])}</div></div><svg style="width:20px;height:20px;color:var(--sea)"><use href="#i-spk"/></svg></button>`).join('')}</div>
+   <p class="foot">Im Quiz unter Vokabeln → Buchstaben kannst du das Alphabet abfragen.</p>`;
+}
+
+// ---------- Ereignisse ----------
+let toastT;
+function toast(m) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9'; document.body.append(t); } t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-say]'); if (!b) return;
+  const d = b.dataset;
+  if (d.say != null) { e.stopPropagation(); say(d.say); return; }
+  if (d.tab) { route = { tab: d.tab, mode: route.mode, view: null, id: null }; V = {}; try { history.replaceState(null, '', '#' + HASH[d.tab]); } catch {} render(); window.scrollTo(0, 0); return; }
+  if (d.mode) { go({ mode: d.mode }); return; }
+  if (d.qt) { V = { type: d.qt }; render(); return; }
+  if (d.cat != null) { cat = d.cat || null; const type = V.type, q = V.q; V = { type, q }; render(); return; }
+  if (d.open) { go({ view: d.open, id: d.id || null }); return; }
+  if (b.hasAttribute('data-back')) { if (route.view === 'chat') chat = null; go({ view: null }); return; }
+  if (d.letter != null) { const i = +d.letter; S.letters = S.letters.includes(i) ? S.letters.filter(x => x !== i) : [...S.letters, i]; persist(); render(); return; }
+  const a = d.act; if (!a) return;
+  const t = route.tab;
+  if (a === 'flip') { V.flip = !V.flip; render(); }
+  else if (a === 'grade') { const ok = d.ok === '1'; grade(V.queue[V.i], ok); if (ok) V.ok++; V.i++; V.flip = false; render(); }
+  else if (a === 'restart') { const type = V.type; V = { type }; render(); window.scrollTo(0, 0); }
+  else if (a === 'pick' && !V.picked) {
+    if (t === 'vok') { const it = V.items[V.i]; V.picked = it.opts[+d.k]; const ok = V.picked === it.a; if (ok) V.score++; if (it.w) grade(it.w, ok); else { touchStreak(); persist(); } if (it.say) say(it.say); }
+    else if (t === 'gram') { const e2 = V.items[V.i]; V.picked = e2.opts[+d.k]; if (V.picked === e2.a) V.score++; }
+    else if (t === 'les') { const txt = [...generated, ...D.readings].find(x => x.id === route.id); V.picked = V.opts[V.i][+d.k]; if (V.picked === txt.q[V.i].o[0]) V.score++; }
+    render();
+  }
+  else if (a === 'next') {
+    V.i++; V.picked = null; V.res = null; V.hint = 0; V.input = '';
+    if (t === 'gram' && V.i >= V.items.length) { const id = route.id; S.grammarBest[id] = Math.max(S.grammarBest[id] || 0, V.score); touchStreak(); persist(); }
+    if (t === 'les') { const txt = [...generated, ...D.readings].find(x => x.id === route.id); if (V.i >= txt.q.length) { if (!txt.generated) S.readingBest[txt.id] = Math.max(S.readingBest[txt.id] || 0, V.score); touchStreak(); persist(); } }
+    render(); if (t === 'les' || t === 'gram') $('#quiz, .panel:last-of-type')?.scrollIntoView({ block: 'nearest' });
+  }
+  else if (a === 'start') {
+    if (t === 'gram') { V = {}; lesson(D.lessons.find(l => l.id === route.id)); V.on = true; }
+    else { const txt = [...generated, ...D.readings].find(x => x.id === route.id); V = { on: true, i: 0, score: 0, picked: null, opts: txt.q.map(q => shuffle(q.o)) }; }
+    render(); $('#quiz')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  else if (a === 'reread') { V = { tr: true }; render(); window.scrollTo(0, 0); }
+  else if (a === 'hint') { const c = V.items[V.i]; V.input = $('#clz')?.value || ''; if (V.hint) { V.res = 'shown'; grade(c.w, false); } else V.hint = 1; render(); }
+  else if (a === 'gen') genText();
+  else if (a === 'chat') { const level = $('#tlv').value, topic = $('#ttp').value; setPref('tutorLevel', level); setPref('tutorTopic', topic);
+    chat = { level, topic, msgs: [{ role: 'user', content: `Beginne bitte das Gespräch zum Thema „${topic}“ mit einer Begrüßung und einer ersten Frage.`, hidden: true }] }; go({ view: 'chat' }); chatSend(); }
+  else if (a === 'dpick') { const s = D.dialogs.find(x => x.id === route.id); const o = V.steps[V.i][+d.k];
+    if (o === s.steps[V.i].c) { say(o[0]); V.i++; V.wrong = null; if (V.i >= s.steps.length && !S.dialogsDone.includes(s.id)) { S.dialogsDone.push(s.id); } if (V.i >= s.steps.length) { touchStreak(); persist(); } }
+    else { V.wrong = +d.k; V.err++; }
+    render(); window.scrollTo(0, document.body.scrollHeight); }
+  else if (a === 'savekey') { const v = $('#skey').value.trim(); if (v && !v.startsWith('•')) { setPref('ellinika-openai', v); toast('Schlüssel gespeichert.'); render(); } }
+  else if (a === 'delkey') { try { localStorage.removeItem('ellinika-openai'); } catch {} toast('Schlüssel entfernt.'); render(); }
+  else if (a === 'reset') { if (!V.confirm) { V.confirm = true; render(); } else { const name = S.name; S = blank(); S.name = name; persist(); V = {}; toast('Fortschritt zurückgesetzt.'); render(); } }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'clzf') { const f = $('#clz'); if (!f.value.trim()) return; const c = V.items[V.i]; V.res = checkCloze(f.value, c.answer); V.input = f.value; if (V.res !== 'wrong') V.score++; grade(c.w, V.res !== 'wrong'); say(c.w.gr); render(); }
+  if (e.target.id === 'chatf') { const f = $('#cin'); const v = f.value.trim(); if (v && !chat.busy) chatSend(v); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'wq') { V.q = e.target.value; V.focus = true; render(); }
+  if (e.target.id === 'clz') V.input = e.target.value;
+  if (e.target.id === 'cin' && chat) chat.draft = e.target.value;
+  if (e.target.id === 'sname') { S.name = e.target.value.trim(); persist(); }
+});
+
+// Ansicht nach einer neuen Version wiederherstellen
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ tab: route.tab, mode: route.mode, view: route.view === 'chat' ? null : route.view, id: route.id }));
+const start = d => { if (d && d.tab) route = Object.assign(route, d); else readHash(); render(); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>

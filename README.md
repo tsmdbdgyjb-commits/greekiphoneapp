@@ -9,3 +9,11 @@ Native iPhone-App (SwiftUI, iOS 17+) zum Neugriechisch-Lernen für Deutschsprach
 - **Alphabet:** alle 24 Buchstaben mit Aussprache und Buchstabenkombinationen
 
 Öffnen mit Xcode: `Ellinika.xcodeproj`, Schema „Ellinika“.
+
+## Web-App (ohne Xcode)
+
+`web/index.html` ist die komplette App als eine einzige HTML-Datei: Vokabeln (Karten, Quiz, Lückentext, Wortliste), Grammatik, Lesen mit Verständnisfragen, Übungsdialoge und Alphabet. Sie läuft offline und speichert den Fortschritt im Browser.
+In Claude geöffnet läuft Eleni (freies Gespräch, neue Lesetexte) über Claude ohne Schlüssel, und der Fortschritt wird mit dem Konto abgeglichen.
+Selbst gehostet (z. B. GitHub Pages) kann unter Gespräche → Einstellungen ein OpenAI-Schlüssel hinterlegt werden.
+
+Die Inhalte kommen aus den Swift-Dateien. Nach Änderungen dort neu bauen: `python3 web/build.py` (bearbeitet wird `web/app.html`, nicht `index.html`).
