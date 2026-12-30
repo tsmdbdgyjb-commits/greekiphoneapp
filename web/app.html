@@ -188,18 +188,40 @@ const dueCount = () => W.filter(isDue).length;
 let sampleFn = null;
 (async () => { try { sampleFn = await window.claude?.use?.('sample'); } catch {} if (route.tab === 'ges' || route.tab === 'les') render(); })();
 const getKey = () => { try { return localStorage.getItem('ellinika-openai') || ''; } catch { return ''; } };
-const aiAvailable = () => !!sampleFn || !!getKey();
+const inClaude = !!window.claude;
+const keyUsable = () => !inClaude && !!getKey();
+const aiAvailable = () => !!sampleFn || keyUsable();
+const getModel = () => pref('ellinika-model', '');
+// Neuestes passendes Chat-Modell des Kontos suchen, falls keins eingestellt ist oder das eingestellte nicht existiert
+async function findModel(key) {
+  const res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + key } });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.status === 401 ? 'Der OpenAI-Schlüssel ist ungültig.' : (j.error?.message || 'OpenAI antwortet mit Fehler ' + res.status));
+  const ok = (j.data || []).filter(m => /^(gpt-|chatgpt-)/.test(m.id) && !/realtime|audio|image|transcribe|tts|search|codex|instruct|nano|preview|\d{4}-\d{2}-\d{2}/.test(m.id));
+  ok.sort((a, b) => (b.created || 0) - (a.created || 0));
+  if (!ok.length) throw new Error('In deinem OpenAI-Konto wurde kein passendes Chat-Modell gefunden.');
+  setPref('ellinika-model', ok[0].id); return ok[0].id;
+}
 async function ask(system, msgs, onText) {
   if (sampleFn) {
     const input = msgs.map((m, i) => ({ role: m.role, content: i === 0 ? system + '\n\n---\n\n' + m.content : m.content }));
     const r = await sampleFn(input, { cache: false, onText: onText ? ({ text }) => onText(text) : undefined });
     return r.text;
   }
-  const key = getKey(); if (!key) throw new Error('Keine KI verfügbar.');
-  const res = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-    body: JSON.stringify({ model: (localStorage.getItem('ellinika-model') || 'gpt-6.3-astra'), messages: [{ role: 'system', content: system }, ...msgs] }) });
-  const j = await res.json(); if (!res.ok) throw new Error(j.error?.message || 'Fehler ' + res.status);
-  return j.choices[0].message.content;
+  const key = keyUsable() ? getKey() : ''; if (!key) throw new Error('Keine KI verfügbar. Nutze „Mit ChatGPT üben“ oder hinterlege einen OpenAI-Schlüssel.');
+  const call = async model => {
+    let res; try { res = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...msgs] }) }); }
+    catch { throw new Error('ChatGPT ist nicht erreichbar. Prüfe die Internetverbindung.'); }
+    const j = await res.json().catch(() => ({})); return { res, j };
+  };
+  let model = getModel() || await findModel(key);
+  let { res, j } = await call(model);
+  if (!res.ok && (res.status === 404 || /model/i.test(j.error?.message || ''))) { model = await findModel(key); ({ res, j } = await call(model)); }
+  if (!res.ok) throw new Error(res.status === 401 ? 'Der OpenAI-Schlüssel ist ungültig.' : res.status === 429 ? 'OpenAI meldet: Limit erreicht oder kein Guthaben. Prüfe dein Guthaben auf platform.openai.com.' : (j.error?.message || 'Fehler ' + res.status));
+  const text = j.choices?.[0]?.message?.content;
+  if (!text) throw new Error(j.choices?.[0]?.message?.refusal || 'ChatGPT hat keine Antwort geliefert.');
+  onText?.(text); return text;
 }
 const aiError = e => e?.code === 'not_granted' ? 'Du hast den Zugriff auf Claude nicht erlaubt.' : e?.code === 'rate_limited' ? 'Gerade zu viele Anfragen. Warte kurz und versuch es noch einmal.' : (e?.message || 'Unbekannter Fehler');
 
@@ -372,8 +394,9 @@ function reading() {
      ${V.err ? `<p class="small" style="color:var(--red);margin:0">${esc(V.err)}</p>` : ''}</div><p class="foot">Die KI schreibt einen neuen Text mit 5 Verständnisfragen. KI-Texte können kleine Fehler enthalten und bleiben nur bis zum Neuladen.</p>`
    : `<div class="panel stack"><select id="rlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
      <select id="rtp">${RTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
-     <a class="btn pri" href="${esc(gptReadLink(lv, tp))}" target="_blank" rel="noopener" style="text-decoration:none">Neuen Text in ChatGPT ↗</a></div>
-     <p class="foot">ChatGPT schreibt einen Text passend zu Niveau und Thema und stellt dir danach nacheinander 5 Verständnisfragen. Läuft über dein ChatGPT-Konto, ohne Schlüssel.</p>`}
+     <a class="btn pri" href="${esc(gptReadLink(lv, tp))}" ${linkTarget()} style="text-decoration:none">Neuen Text in ChatGPT ↗</a>
+     <button class="btn soft" data-act="copyread">Auftrag kopieren</button></div>
+     <p class="foot">ChatGPT schreibt einen Text passend zu Niveau und Thema und stellt dir danach nacheinander 5 Verständnisfragen. Läuft über dein ChatGPT-Konto, ohne Schlüssel. Öffnet sich ChatGPT nicht mit dem Auftrag, tippe auf „Auftrag kopieren“ und füge ihn in ChatGPT ein. Neue Texte direkt hier in der App gibt es mit einem OpenAI-Schlüssel (Gespräche → Einstellungen)${inClaude ? ' in der Version auf GitHub Pages' : ''}.</p>`}
    ${generated.length ? `<div class="sechead">Deine neuen Texte</div><div class="list">${generated.map(row).join('')}</div>` : ''}
    ${['A1', 'A2', 'B1'].map(l => `<div class="sechead">Niveau ${l}</div><div class="list">${D.readings.filter(t => t.level === l).map(row).join('')}</div>`).join('')}`;
 }
@@ -427,6 +450,8 @@ function readText(t) {
 // ---------- Gespräche ----------
 const TTOPICS = ['Sich vorstellen', 'Im Café bestellen', 'Urlaub in Griechenland', 'Familie und Freunde', 'Mein Alltag', 'Freies Thema'];
 let chat = null;
+const linkTarget = () => inClaude ? 'rel="noopener"' : 'target="_blank" rel="noopener"';
+function copyText(t, ok) { (navigator.clipboard?.writeText(t) ?? Promise.reject()).then(() => toast(ok), () => toast('Kopieren ist hier nicht möglich.')); }
 const gptUrl = () => { const u = pref('ellinika-gpt', ''); return /^https:\/\/chatgpt\.com\/g\//.test(u) ? u : ''; };
 const withQ = (base, q) => base + (base.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(q);
 function gptTalkLink(level, topic) {
@@ -476,8 +501,9 @@ function talk() {
    <div class="panel stack"><select id="tlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
      <select id="ttp">${TTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
      ${aiAvailable() ? `<button class="btn pri" data-act="chat">Hier in der App sprechen</button>` : ''}
-     <a class="btn ${aiAvailable() ? 'soft' : 'pri'}" href="${esc(gptTalkLink(lv, tp))}" target="_blank" rel="noopener" style="text-decoration:none">Mit ChatGPT üben ↗</a></div>
-   <p class="foot">Eleni antwortet auf Griechisch, übersetzt ins Deutsche und korrigiert deine Fehler. „Mit ChatGPT üben“ öffnet ChatGPT mit fertigem Auftrag und läuft über dein ChatGPT-Konto, ohne Schlüssel. ${gptUrl() ? 'Es öffnet deinen eigenen GPT „Eleni“.' : 'Noch bequemer mit deinem eigenen GPT „Eleni“, siehe Einstellungen.'}${aiAvailable() ? (sampleFn ? ' In der App läuft Eleni über Claude.' : ' In der App läuft Eleni über deinen OpenAI-Schlüssel.') : ''}</p>
+     <a class="btn ${aiAvailable() ? 'soft' : 'pri'}" href="${esc(gptTalkLink(lv, tp))}" ${linkTarget()} style="text-decoration:none">Mit ChatGPT üben ↗</a>
+     <button class="btn soft" data-act="copytalk">Auftrag kopieren</button></div>
+   <p class="foot">Eleni antwortet auf Griechisch, übersetzt ins Deutsche und korrigiert deine Fehler. „Mit ChatGPT üben“ öffnet ChatGPT mit fertigem Auftrag und läuft über dein ChatGPT-Konto, ohne Schlüssel. ${gptUrl() ? 'Es öffnet deinen eigenen GPT „Eleni“.' : 'Noch bequemer mit deinem eigenen GPT „Eleni“, siehe Einstellungen.'} Öffnet sich ChatGPT nicht mit dem Auftrag, tippe auf „Auftrag kopieren“ und füge ihn in ChatGPT ein.${aiAvailable() ? (sampleFn ? ' In der App läuft Eleni über Claude.' : ' In der App läuft Eleni über deinen OpenAI-Schlüssel.') : ''}</p>
    <div class="sechead">Übungsdialoge (offline)</div>
    <div class="list">${D.dialogs.map(d => `<button data-open="dialog" data-id="${d.id}"><div class="sp"><div style="font-weight:600">${esc(d.title)}</div><div class="small sec">${esc(d.setting)}</div></div>${S.dialogsDone.includes(d.id) ? '<span class="badge full">✓</span>' : ''}<span class="chev">›</span></button>`).join('')}</div>`;
 }
@@ -539,9 +565,10 @@ function settings() {
   return `<button class="back" data-back>‹ Gespräche</button><h1>Einstellungen</h1>
    <div class="sechead">Profil</div><div class="panel"><label class="small sec" for="sname">Dein Vorname (Eleni spricht dich damit an)</label><input id="sname" type="text" value="${esc(S.name)}" placeholder="Vorname" style="margin-top:6px"></div>
    <div class="sechead">KI für Gespräche und neue Lesetexte</div>
-   <div class="panel stack small">${sampleFn ? '<p style="margin:0">✓ Die App läuft in Claude. Eleni nutzt Claude, ein Schlüssel ist nicht nötig.</p>' : `<p style="margin:0">Außerhalb von Claude kannst du einen OpenAI-API-Schlüssel hinterlegen. Er bleibt nur in diesem Browser gespeichert.</p>
+   <div class="panel stack small">${sampleFn ? '<p style="margin:0">✓ Die App läuft in Claude. „Hier in der App sprechen“ und neue Lesetexte laufen über Claude, ein Schlüssel ist nicht nötig.</p>' : inClaude ? '<p style="margin:0">In dieser Ansicht ist Claude für die App nicht freigegeben, und ChatGPT darf von hier nicht direkt aufgerufen werden. Nutze „Mit ChatGPT üben“, oder öffne die Version auf GitHub Pages und hinterlege dort einen OpenAI-Schlüssel.</p>' : `<p style="margin:0">Damit ChatGPT direkt hier in der App antwortet, brauchst du einen OpenAI-API-Schlüssel (platform.openai.com → API keys, mit etwas Guthaben). Ein ChatGPT-Abo gilt dafür nicht. Der Schlüssel bleibt nur in diesem Browser gespeichert.</p>
     <input id="skey" type="password" autocomplete="off" placeholder="OpenAI-Schlüssel (sk-…)" value="${getKey() ? '••••••••' : ''}">
-    <label class="small sec" for="smodel">OpenAI-Modell</label><input id="smodel" type="text" autocomplete="off" value="${esc(pref('ellinika-model', 'gpt-6.3-astra'))}">
+    <label class="small sec" for="smodel">OpenAI-Modell (leer lassen: wird automatisch gewählt)</label><input id="smodel" type="text" autocomplete="off" placeholder="automatisch" value="${esc(getModel())}">
+    ${V.keyMsg ? `<p style="margin:0;color:${V.keyOk ? 'var(--green)' : 'var(--red)'}">${esc(V.keyMsg)}</p>` : ''}
     <div class="btns"><button class="btn soft" data-act="savekey">Speichern</button><button class="btn red" data-act="delkey">Entfernen</button></div>`}</div>
    <div class="sechead">Eigener GPT „Eleni“ in ChatGPT</div>
    <div class="panel stack small">
@@ -605,6 +632,8 @@ document.addEventListener('click', e => {
   else if (a === 'reread') { V = { tr: true }; render(); window.scrollTo(0, 0); }
   else if (a === 'hint') { const c = V.items[V.i]; V.input = $('#clz')?.value || ''; if (V.hint) { V.res = 'shown'; grade(c.w, false); } else V.hint = 1; render(); }
   else if (a === 'gen') genText();
+  else if (a === 'copytalk') { const lv = $('#tlv').value, tp = $('#ttp').value; copyText(gptUrl() ? `Gespräch. Niveau: ${lv}. Thema: ${tp}.` : systemPrompt(lv, tp) + '\n\nBeginne jetzt das Gespräch mit einer Begrüßung und einer ersten Frage.', 'Auftrag kopiert. Füge ihn in ChatGPT ein.'); }
+  else if (a === 'copyread') { const lv = $('#rlv').value, tp = $('#rtp').value; copyText(gptUrl() ? `Lesetext. Niveau: ${lv}. Thema: ${tp}.` : READ_PROMPT(lv, tp), 'Auftrag kopiert. Füge ihn in ChatGPT ein.'); }
   else if (a === 'copygpt') { navigator.clipboard?.writeText(GPT_INSTRUCTIONS).then(() => toast('Anweisungen kopiert.'), () => toast('Kopieren nicht möglich. Öffne „Anweisungen ansehen“ und markiere den Text.')) ?? toast('Kopieren nicht möglich.'); }
   else if (a === 'chat') { const level = $('#tlv').value, topic = $('#ttp').value; setPref('tutorLevel', level); setPref('tutorTopic', topic);
     chat = { level, topic, msgs: [{ role: 'user', content: `Beginne bitte das Gespräch zum Thema „${topic}“ mit einer Begrüßung und einer ersten Frage.`, hidden: true }] }; go({ view: 'chat' }); chatSend(); }
@@ -612,7 +641,9 @@ document.addEventListener('click', e => {
     if (o === s.steps[V.i].c) { say(o[0]); V.i++; V.wrong = null; if (V.i >= s.steps.length && !S.dialogsDone.includes(s.id)) { S.dialogsDone.push(s.id); } if (V.i >= s.steps.length) { touchStreak(); persist(); } }
     else { V.wrong = +d.k; V.err++; }
     render(); window.scrollTo(0, document.body.scrollHeight); }
-  else if (a === 'savekey') { const v = $('#skey').value.trim(); if (v && !v.startsWith('•')) { setPref('ellinika-openai', v); toast('Schlüssel gespeichert.'); render(); } }
+  else if (a === 'savekey') { const v = $('#skey').value.trim(); if (v && !v.startsWith('•')) setPref('ellinika-openai', v);
+    if (!getKey()) return; V.keyMsg = 'Schlüssel wird geprüft …'; V.keyOk = true; render();
+    (async () => { try { const m = getModel() || await findModel(getKey()); V.keyMsg = '✓ Schlüssel funktioniert. Modell: ' + m; V.keyOk = true; } catch (err) { V.keyMsg = err.message; V.keyOk = false; } render(); })(); }
   else if (a === 'delkey') { try { localStorage.removeItem('ellinika-openai'); } catch {} toast('Schlüssel entfernt.'); render(); }
   else if (a === 'reset') { if (!V.confirm) { V.confirm = true; render(); } else { const name = S.name; S = blank(); S.name = name; persist(); V = {}; toast('Fortschritt zurückgesetzt.'); render(); } }
 });
@@ -630,7 +661,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'wq') { V.q = e.target.value; V.focus = true; render(); }
   if (e.target.id === 'clz') V.input = e.target.value;
   if (e.target.id === 'cin' && chat) chat.draft = e.target.value;
-  if (e.target.id === 'smodel') setPref('ellinika-model', e.target.value.trim() || 'gpt-6.3-astra');
+  if (e.target.id === 'smodel') setPref('ellinika-model', e.target.value.trim());
   if (e.target.id === 'sname') { S.name = e.target.value.trim(); persist(); }
 });
 
