@@ -58,7 +58,7 @@ assert all(w[3] in cats for w in words)
 data=json.dumps(out,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 html=open(os.path.join(ROOT,'app.html')).read()
 assert '/*DATA*/null' in html
-open(os.path.join(ROOT,'index.html'),'w').write(html.replace('/*DATA*/null',data))
+open(os.path.join(ROOT,'index.html'),'w').write(html.replace('/*DATA*/null',data).replace('/*VERSION*/',__import__('datetime').datetime.now().strftime('%d.%m.%Y %H:%M')))
 # GitHub Pages liefert den Ordner docs/ aus
 import shutil
 docs=os.path.join(ROOT,'..','docs'); os.makedirs(docs,exist_ok=True)
