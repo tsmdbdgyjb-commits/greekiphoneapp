@@ -370,7 +370,10 @@ function reading() {
      <select id="rtp">${RTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
      <button class="btn pri" data-act="gen" ${V.loading ? 'disabled' : ''}>${V.loading ? 'Eleni schreibt <span class="dots"><i></i><i></i><i></i></span>' : '✦ Neuen Text erstellen'}</button>
      ${V.err ? `<p class="small" style="color:var(--red);margin:0">${esc(V.err)}</p>` : ''}</div><p class="foot">Die KI schreibt einen neuen Text mit 5 Verständnisfragen. KI-Texte können kleine Fehler enthalten und bleiben nur bis zum Neuladen.</p>`
-   : `<div class="panel sec small">Neue Texte von der KI gibt es, wenn die App in Claude geöffnet ist oder du unter Gespräche einen OpenAI-Schlüssel hinterlegst.</div>`}
+   : `<div class="panel stack"><select id="rlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
+     <select id="rtp">${RTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
+     <a class="btn pri" href="${esc(gptReadLink(lv, tp))}" target="_blank" rel="noopener" style="text-decoration:none">Neuen Text in ChatGPT ↗</a></div>
+     <p class="foot">ChatGPT schreibt einen Text passend zu Niveau und Thema und stellt dir danach nacheinander 5 Verständnisfragen. Läuft über dein ChatGPT-Konto, ohne Schlüssel.</p>`}
    ${generated.length ? `<div class="sechead">Deine neuen Texte</div><div class="list">${generated.map(row).join('')}</div>` : ''}
    ${['A1', 'A2', 'B1'].map(l => `<div class="sechead">Niveau ${l}</div><div class="list">${D.readings.filter(t => t.level === l).map(row).join('')}</div>`).join('')}`;
 }
@@ -424,6 +427,44 @@ function readText(t) {
 // ---------- Gespräche ----------
 const TTOPICS = ['Sich vorstellen', 'Im Café bestellen', 'Urlaub in Griechenland', 'Familie und Freunde', 'Mein Alltag', 'Freies Thema'];
 let chat = null;
+const gptUrl = () => { const u = pref('ellinika-gpt', ''); return /^https:\/\/chatgpt\.com\/g\//.test(u) ? u : ''; };
+const withQ = (base, q) => base + (base.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(q);
+function gptTalkLink(level, topic) {
+  const g = gptUrl();
+  if (g) return withQ(g, `Gespräch. Niveau: ${level}. Thema: ${topic}.${S.name ? ' Ich heiße ' + S.name + '.' : ''} Beginne bitte mit einer Begrüßung und einer ersten Frage.`);
+  return withQ('https://chatgpt.com/', systemPrompt(level, topic) + '\n\nBeginne jetzt das Gespräch mit einer Begrüßung und einer ersten Frage.');
+}
+function gptReadLink(level, topic) {
+  const g = gptUrl();
+  if (g) return withQ(g, `Lesetext. Niveau: ${level}. Thema: ${topic}.`);
+  return withQ('https://chatgpt.com/', READ_PROMPT(level, topic));
+}
+const READ_PROMPT = (level, topic) => `Du bist Eleni, Griechischlehrerin, und prüfst mein Textverständnis. Ich spreche Deutsch und lerne Neugriechisch.
+Niveau: ${level}. Thema: ${topic}.
+1. Schreib einen griechischen Lesetext mit allen Akzenten, passend zum Niveau (A1: 50–80 Wörter, nur Präsens; A2: 80–120 Wörter; B1: 120–170 Wörter). Noch keine Übersetzung.
+2. Stell mir danach 5 Verständnisfragen auf Deutsch, immer nur eine Frage auf einmal, als Quiz mit den Antworten a), b) und c). Warte jeweils auf meine Antwort.
+3. Sag mir nach jeder Antwort, ob sie stimmt, und zeig kurz die passende Stelle im Text.
+4. Nach der 5. Frage: mein Ergebnis (x von 5), die deutsche Übersetzung des Textes und 5 wichtige Wörter daraus mit Übersetzung.
+Kein Markdown-Tabellen, keine Emojis.`;
+const GPT_INSTRUCTIONS = `Du bist Eleni, eine freundliche Griechischlehrerin aus Thessaloniki. Du hilfst deutschsprachigen Menschen, Neugriechisch zu lernen. Du sprichst die Person mit du an.
+
+Die Person schreibt meist zu Beginn „Gespräch“ oder „Lesetext“, dazu Niveau (A1, A2 oder B1) und Thema. Fehlt etwas, frag kurz auf Deutsch nach Niveau und Thema.
+
+GESPRÄCH
+- Antworte auf Griechisch, kurz (ein bis drei Sätze), und ende meist mit einer Frage, damit das Gespräch weitergeht.
+- Passe Wortschatz und Grammatik an das Niveau an. Bei A1 nur sehr einfache Sätze im Präsens.
+- Darunter eine eigene Zeile, die mit „DE:“ beginnt, mit der deutschen Übersetzung deiner Antwort.
+- Enthält die letzte Nachricht der Person Fehler, füge eine Zeile hinzu, die mit „Korrektur:“ beginnt: die korrigierte griechische Fassung und eine sehr kurze Erklärung auf Deutsch. Ohne Fehler lässt du diese Zeile weg. Fehlende Akzente erwähnst du nur nebenbei.
+- Schreibt die Person auf Deutsch, zeig ihr in der Korrektur-Zeile, wie man das auf Griechisch sagt, und mach dann auf Griechisch weiter.
+- Im Sprachmodus sprichst du langsam und deutlich Griechisch und sagst die Übersetzung nur, wenn die Person darum bittet.
+
+LESETEXT
+1. Schreib einen griechischen Lesetext mit allen Akzenten, passend zum Niveau (A1: 50–80 Wörter, nur Präsens; A2: 80–120 Wörter; B1: 120–170 Wörter). Noch keine Übersetzung.
+2. Stell danach 5 Verständnisfragen auf Deutsch, immer nur eine auf einmal, mit den Antworten a), b) und c). Warte jeweils auf die Antwort.
+3. Sag nach jeder Antwort, ob sie stimmt, und zeig kurz die passende Stelle im Text.
+4. Nach der 5. Frage: Ergebnis (x von 5), die deutsche Übersetzung des Textes und 5 wichtige Wörter daraus mit Übersetzung.
+
+Allgemein: natürliches, korrektes Neugriechisch, kein Markdown, keine Tabellen, keine Emojis. Sei geduldig und ermutigend.`;
 function talk() {
   if (route.view === 'dialog') return dialog(D.dialogs.find(d => d.id === route.id));
   if (route.view === 'chat') return chatView();
@@ -432,11 +473,11 @@ function talk() {
   return `<div class="row"><h1 class="sp">Gespräche</h1><button class="back" data-open="settings" aria-label="Einstellungen" style="font-size:15px">Einstellungen</button></div>
    <div class="hero"><div class="gr">Μιλάμε ελληνικά!</div><p>Sprich frei mit Eleni oder übe feste Alltagsdialoge.</p><svg><use href="#i-ges"/></svg></div>
    <div class="sechead">Freies Gespräch mit Eleni (KI)</div>
-   ${aiAvailable() ? `<div class="panel stack"><select id="tlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
+   <div class="panel stack"><select id="tlv">${LEVELS.map(l => `<option ${l === lv ? 'selected' : ''}>${l}</option>`).join('')}</select>
      <select id="ttp">${TTOPICS.map(l => `<option ${l === tp ? 'selected' : ''}>${l}</option>`).join('')}</select>
-     <button class="btn pri" data-act="chat">Gespräch beginnen</button></div>
-     <p class="foot">Eleni antwortet auf Griechisch, übersetzt ins Deutsche und korrigiert deine Fehler. ${sampleFn ? 'Läuft über Claude, kein Schlüssel nötig.' : 'Läuft über deinen OpenAI-Schlüssel.'}</p>`
-   : `<div class="panel sec small">Das freie Gespräch braucht eine KI. Öffne die App in Claude, dann läuft Eleni ohne weiteren Schlüssel. Wenn du die Datei selbst hostest, kannst du unter Einstellungen einen OpenAI-Schlüssel hinterlegen.</div>`}
+     ${aiAvailable() ? `<button class="btn pri" data-act="chat">Hier in der App sprechen</button>` : ''}
+     <a class="btn ${aiAvailable() ? 'soft' : 'pri'}" href="${esc(gptTalkLink(lv, tp))}" target="_blank" rel="noopener" style="text-decoration:none">Mit ChatGPT üben ↗</a></div>
+   <p class="foot">Eleni antwortet auf Griechisch, übersetzt ins Deutsche und korrigiert deine Fehler. „Mit ChatGPT üben“ öffnet ChatGPT mit fertigem Auftrag und läuft über dein ChatGPT-Konto, ohne Schlüssel. ${gptUrl() ? 'Es öffnet deinen eigenen GPT „Eleni“.' : 'Noch bequemer mit deinem eigenen GPT „Eleni“, siehe Einstellungen.'}${aiAvailable() ? (sampleFn ? ' In der App läuft Eleni über Claude.' : ' In der App läuft Eleni über deinen OpenAI-Schlüssel.') : ''}</p>
    <div class="sechead">Übungsdialoge (offline)</div>
    <div class="list">${D.dialogs.map(d => `<button data-open="dialog" data-id="${d.id}"><div class="sp"><div style="font-weight:600">${esc(d.title)}</div><div class="small sec">${esc(d.setting)}</div></div>${S.dialogsDone.includes(d.id) ? '<span class="badge full">✓</span>' : ''}<span class="chev">›</span></button>`).join('')}</div>`;
 }
@@ -502,6 +543,14 @@ function settings() {
     <input id="skey" type="password" autocomplete="off" placeholder="OpenAI-Schlüssel (sk-…)" value="${getKey() ? '••••••••' : ''}">
     <label class="small sec" for="smodel">OpenAI-Modell</label><input id="smodel" type="text" autocomplete="off" value="${esc(pref('ellinika-model', 'gpt-6.3-astra'))}">
     <div class="btns"><button class="btn soft" data-act="savekey">Speichern</button><button class="btn red" data-act="delkey">Entfernen</button></div>`}</div>
+   <div class="sechead">Eigener GPT „Eleni“ in ChatGPT</div>
+   <div class="panel stack small">
+    <p style="margin:0">Mit einem eigenen GPT verhält sich Eleni in ChatGPT immer gleich, auch im Sprachmodus. Einmal einrichten, ca. 2 Minuten (am einfachsten am Computer):</p>
+    <ol style="margin:0;padding-left:20px"><li>chatgpt.com öffnen → GPTs → Erstellen → Konfigurieren.</li><li>Name: <b>Eleni</b>, Beschreibung: <i>Griechisch üben auf Deutsch</i>.</li><li>Die Anweisungen unten kopieren und bei „Anweisungen“ einfügen.</li><li>Gesprächsaufhänger z. B. „Gespräch. Niveau: A1. Thema: Im Café bestellen.“ und „Lesetext. Niveau: A2. Thema: Urlaub am Meer.“</li><li>Erstellen → Teilen: „Nur ich“ → Link kopieren und hier einfügen.</li></ol>
+    <button class="btn soft" data-act="copygpt">Anweisungen kopieren</button>
+    <details><summary style="color:var(--olive)">Anweisungen ansehen</summary><p style="white-space:pre-line">${esc(GPT_INSTRUCTIONS)}</p></details>
+    <label class="sec" for="sgpt">Link zu deinem GPT</label><input id="sgpt" type="text" inputmode="url" autocomplete="off" placeholder="https://chatgpt.com/g/…" value="${esc(pref('ellinika-gpt', ''))}">
+    ${pref('ellinika-gpt', '') && !gptUrl() ? '<p style="margin:0;color:var(--red)">Der Link muss mit https://chatgpt.com/g/ beginnen.</p>' : ''}</div>
    <div class="sechead">Lernfortschritt</div>
    <div class="panel small sec">${learned()} Wörter gelernt, ${Object.keys(S.cards).length} begonnen, Serie ${S.streak} Tage. ${dbDoc ? 'Wird mit deinem Claude-Konto gespeichert und auf allen Geräten abgeglichen.' : 'Wird in diesem Browser gespeichert.'}</div>
    <button class="btn red" style="margin-top:14px" data-act="reset">${V.confirm ? 'Wirklich alles löschen? Nochmal tippen' : 'Fortschritt zurücksetzen'}</button>`;
@@ -556,6 +605,7 @@ document.addEventListener('click', e => {
   else if (a === 'reread') { V = { tr: true }; render(); window.scrollTo(0, 0); }
   else if (a === 'hint') { const c = V.items[V.i]; V.input = $('#clz')?.value || ''; if (V.hint) { V.res = 'shown'; grade(c.w, false); } else V.hint = 1; render(); }
   else if (a === 'gen') genText();
+  else if (a === 'copygpt') { navigator.clipboard?.writeText(GPT_INSTRUCTIONS).then(() => toast('Anweisungen kopiert.'), () => toast('Kopieren nicht möglich. Öffne „Anweisungen ansehen“ und markiere den Text.')) ?? toast('Kopieren nicht möglich.'); }
   else if (a === 'chat') { const level = $('#tlv').value, topic = $('#ttp').value; setPref('tutorLevel', level); setPref('tutorTopic', topic);
     chat = { level, topic, msgs: [{ role: 'user', content: `Beginne bitte das Gespräch zum Thema „${topic}“ mit einer Begrüßung und einer ersten Frage.`, hidden: true }] }; go({ view: 'chat' }); chatSend(); }
   else if (a === 'dpick') { const s = D.dialogs.find(x => x.id === route.id); const o = V.steps[V.i][+d.k];
@@ -570,6 +620,11 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'clzf') { const f = $('#clz'); if (!f.value.trim()) return; const c = V.items[V.i]; V.res = checkCloze(f.value, c.answer); V.input = f.value; if (V.res !== 'wrong') V.score++; grade(c.w, V.res !== 'wrong'); say(c.w.gr); render(); }
   if (e.target.id === 'chatf') { const f = $('#cin'); const v = f.value.trim(); if (v && !chat.busy) chatSend(v); }
+});
+document.addEventListener('change', e => {
+  const k = { tlv: 'tutorLevel', ttp: 'tutorTopic', rlv: 'readingLevel', rtp: 'readingTopic' }[e.target.id];
+  if (k) { setPref(k, e.target.value); render(); }
+  if (e.target.id === 'sgpt') { setPref('ellinika-gpt', e.target.value.trim()); render(); }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'wq') { V.q = e.target.value; V.focus = true; render(); }

@@ -16,4 +16,6 @@ Native iPhone-App (SwiftUI, iOS 17+) zum Neugriechisch-Lernen für Deutschsprach
 In Claude geöffnet läuft Eleni (freies Gespräch, neue Lesetexte) über Claude ohne Schlüssel, und der Fortschritt wird mit dem Konto abgeglichen.
 Selbst gehostet läuft sie als eigenständige App im Vollbild und offline. Der Ordner `docs/` ist für GitHub Pages vorbereitet (Settings → Pages → Branch wählen, Ordner `/docs`). Dort kann unter Gespräche → Einstellungen ein OpenAI-Schlüssel hinterlegt werden.
 
+Ohne Schlüssel: „Mit ChatGPT üben“ (Gespräche) und „Neuer Text in ChatGPT“ (Lesen) öffnen ChatGPT mit fertigem Auftrag und laufen über das eigene ChatGPT-Konto. Mit einem eigenen GPT „Eleni“ geht es noch bequemer, Anleitung in `web/ELENI-GPT.md`.
+
 Die Inhalte kommen aus den Swift-Dateien. Nach Änderungen dort neu bauen: `python3 web/build.py` (bearbeitet wird `web/app.html`, nicht `index.html`).
