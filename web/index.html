@@ -580,7 +580,7 @@ function settings() {
     ${pref('ellinika-gpt', '') && !gptUrl() ? '<p style="margin:0;color:var(--red)">Der Link muss mit https://chatgpt.com/g/ beginnen.</p>' : ''}</div>
    <div class="sechead">Lernfortschritt</div>
    <div class="panel small sec">${learned()} Wörter gelernt, ${Object.keys(S.cards).length} begonnen, Serie ${S.streak} Tage. ${dbDoc ? 'Wird mit deinem Claude-Konto gespeichert und auf allen Geräten abgeglichen.' : 'Wird in diesem Browser gespeichert.'}</div>
-   <p class="foot">App-Version: 30.12.2026 18:07</p>
+   <p class="foot">App-Version: 31.12.2026 07:41</p>
    <button class="btn red" style="margin-top:14px" data-act="reset">${V.confirm ? 'Wirklich alles löschen? Nochmal tippen' : 'Fortschritt zurücksetzen'}</button>`;
 }
 
